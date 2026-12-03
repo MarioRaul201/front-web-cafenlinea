@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { IconClipboard, IconCoffee, IconBox, IconStore } from './Icons'
+import RegistroDueno from './RegistroDueno'
 
-export const Login = ({ onLogin, avisoInicial = null }) => {
+export const Login = ({ onLogin, onRegistrar, avisoInicial = null }) => {
+  // 'entrar' muestra el inicio de sesión; 'registro', el alta de un dueño nuevo
+  const [modo, setModo] = useState('entrar')
   const [correo, setCorreo] = useState('')
   const [password, setPassword] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -51,52 +54,64 @@ export const Login = ({ onLogin, avisoInicial = null }) => {
       </section>
 
       <main className="login-main">
-        <form className="login-card" onSubmit={handleSubmit}>
-          <div className="brand login-brand-mobile">
-            <span className="brand-mark">
-              <IconCoffee size={22} />
-            </span>
-            <span className="brand-name">Café Express</span>
-          </div>
-          <h2 className="login-title">Inicia sesión</h2>
-          <p className="login-sub">Usa la cuenta de vendedor o de dueño que te dieron de alta.</p>
-
-          {avisoInicial && !error && <div className="alerta alerta-info">{avisoInicial}</div>}
-          {error && (
-            <div className="alerta alerta-error" role="alert">
-              {error}
+        {modo === 'registro' ? (
+          <RegistroDueno onRegistrar={onRegistrar} onVolver={() => setModo('entrar')} />
+        ) : (
+          <form className="login-card" onSubmit={handleSubmit}>
+            <div className="brand login-brand-mobile">
+              <span className="brand-mark">
+                <IconCoffee size={22} />
+              </span>
+              <span className="brand-name">Café Express</span>
             </div>
-          )}
+            <h2 className="login-title">Inicia sesión</h2>
+            <p className="login-sub">Entra con tu cuenta de dueño, o con la de vendedor que te creó el dueño.</p>
 
-          <label className="campo">
-            <span className="campo-label">Correo</span>
-            <input
-              type="email"
-              className="input"
-              value={correo}
-              onChange={(e) => setCorreo(e.target.value)}
-              autoComplete="username"
-              required
-              autoFocus
-            />
-          </label>
+            {avisoInicial && !error && <div className="alerta alerta-info">{avisoInicial}</div>}
+            {error && (
+              <div className="alerta alerta-error" role="alert">
+                {error}
+              </div>
+            )}
 
-          <label className="campo">
-            <span className="campo-label">Contraseña</span>
-            <input
-              type="password"
-              className="input"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-          </label>
+            <label className="campo">
+              <span className="campo-label requerido">Correo</span>
+              <input
+                type="email"
+                className="input"
+                value={correo}
+                onChange={(e) => setCorreo(e.target.value)}
+                autoComplete="username"
+                placeholder="correo@ejemplo.com"
+                required
+                autoFocus
+              />
+            </label>
 
-          <button type="submit" className="boton boton-primario boton-bloque" disabled={enviando}>
-            {enviando ? 'Entrando…' : 'Entrar'}
-          </button>
-        </form>
+            <label className="campo">
+              <span className="campo-label requerido">Contraseña</span>
+              <input
+                type="password"
+                className="input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                placeholder="Tu contraseña"
+                required
+              />
+            </label>
+
+            <button type="submit" className="boton boton-primario boton-bloque" disabled={enviando}>
+              {enviando ? 'Entrando…' : 'Entrar'}
+            </button>
+            <p className="login-cambio">
+              ¿Tienes una cafetería y aún no tienes cuenta?{' '}
+              <button type="button" className="boton boton-texto" onClick={() => setModo('registro')}>
+                Regístrala
+              </button>
+            </p>
+          </form>
+        )}
       </main>
     </div>
   )
@@ -104,6 +119,7 @@ export const Login = ({ onLogin, avisoInicial = null }) => {
 
 Login.propTypes = {
   onLogin: PropTypes.func.isRequired,
+  onRegistrar: PropTypes.func.isRequired,
   avisoInicial: PropTypes.string,
 }
 

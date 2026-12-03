@@ -2,6 +2,8 @@ import { useState } from 'react'
 import PropTypes from 'prop-types'
 import Modal from '../Modal'
 import { IconImage } from '../Icons'
+import ErrorCampo from '../ErrorCampo'
+import { estadoCampo as atributosCampo } from '../../utils/validacion'
 import { actualizarProducto, registrarProducto, subirImagenProducto } from '../../services/api'
 
 const vacio = {
@@ -18,6 +20,25 @@ const vacio = {
   stock: 20,
   puntoReorden: 5,
   cantidadReposicion: 20,
+}
+
+// Revisa los campos obligatorios y devuelve un mensaje por campo con error
+const validar = (form, esNuevo) => {
+  const errores = {}
+  const entero = (v) => Number.isInteger(Number(v)) && String(v).trim() !== ''
+  if (!form.nombre.trim()) errores.nombre = 'Escribe el nombre del producto.'
+  if (!(Number(form.monto) > 0)) errores.monto = 'El precio debe ser mayor a 0.'
+  if (!entero(form.tiempoPreparacionMin) || Number(form.tiempoPreparacionMin) < 1) {
+    errores.tiempoPreparacionMin = 'Debe ser de al menos 1 minuto.'
+  }
+  if (esNuevo) {
+    if (!entero(form.stock) || Number(form.stock) < 0) errores.stock = 'Escribe un número entero, 0 o más.'
+    if (!entero(form.puntoReorden) || Number(form.puntoReorden) < 0) errores.puntoReorden = 'Escribe un número entero, 0 o más.'
+    if (!entero(form.cantidadReposicion) || Number(form.cantidadReposicion) < 1) {
+      errores.cantidadReposicion = 'Escribe un número entero, 1 o más.'
+    }
+  }
+  return errores
 }
 
 const desdeProducto = (p) => ({
@@ -43,11 +64,16 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
   const [guardando, setGuardando] = useState(false)
   const [subiendo, setSubiendo] = useState(false)
   const [error, setError] = useState(null)
+  const [errores, setErrores] = useState({})
 
   const set = (campo) => (event) => {
     const { type, checked, value } = event.target
     setForm((f) => ({ ...f, [campo]: type === 'checkbox' ? checked : value }))
+    // Al corregir un campo se quita su mensaje de error
+    setErrores((e) => (e[campo] ? { ...e, [campo]: undefined } : e))
   }
+
+  const estadoCampo = (campo) => atributosCampo(errores, campo)
 
   const alElegirImagen = async (event) => {
     const archivo = event.target.files?.[0]
@@ -73,9 +99,12 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
     event.preventDefault()
     const monto = Number(form.monto)
     const tiempo = Number(form.tiempoPreparacionMin)
-    if (!form.nombre.trim()) return setError('Escribe el nombre del producto.')
-    if (!(monto > 0)) return setError('El precio debe ser mayor a 0.')
-    if (!Number.isInteger(tiempo) || tiempo < 1) return setError('El tiempo de preparación debe ser de al menos 1 minuto.')
+    const encontrados = validar(form, esNuevo)
+    setErrores(encontrados)
+    if (Object.keys(encontrados).length > 0) {
+      setError(null)
+      return
+    }
 
     setGuardando(true)
     setError(null)
@@ -143,7 +172,10 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
         </>
       }
     >
-      <form id="form-producto" className="form-producto" onSubmit={handleSubmit}>
+      <form id="form-producto" className="form-producto" onSubmit={handleSubmit} noValidate>
+        <p className="nota-requeridos">
+          Los campos con <span className="requerido" aria-hidden="true" /> son obligatorios.
+        </p>
         <div className="form-imagen">
           <div className="imagen-preview">
             {form.imagenUrl ? <img src={form.imagenUrl} alt="" /> : <IconImage size={36} />}
@@ -164,8 +196,17 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
 
         <div className="form-grid">
           <label className="campo campo-ancho">
-            <span className="campo-label">Nombre</span>
-            <input className="input" value={form.nombre} onChange={set('nombre')} required maxLength={80} />
+            <span className="campo-label requerido">Nombre</span>
+            <input
+              className="input"
+              value={form.nombre}
+              onChange={set('nombre')}
+              required
+              maxLength={80}
+              placeholder="Ej. Capuchino grande"
+              {...estadoCampo('nombre')}
+            />
+            <ErrorCampo id="error-nombre" mensaje={errores.nombre} />
           </label>
 
           <label className="campo campo-ancho">
@@ -189,7 +230,7 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
           </label>
 
           <div className="campo">
-            <span className="campo-label">Precio</span>
+            <span className="campo-label requerido">Precio</span>
             <div className="input-grupo">
               <input
                 className="input"
@@ -200,6 +241,8 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
                 onChange={set('monto')}
                 required
                 aria-label="Monto"
+                placeholder="0.00"
+                {...estadoCampo('monto')}
               />
               <select className="input" value={form.moneda} onChange={set('moneda')} aria-label="Moneda">
                 {listaMonedas.map((m) => (
@@ -209,27 +252,41 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
                 ))}
               </select>
             </div>
+            <ErrorCampo id="error-monto" mensaje={errores.monto} />
           </div>
 
           <label className="campo">
-            <span className="campo-label">Preparación (min)</span>
-            <input className="input" type="number" min="1" step="1" value={form.tiempoPreparacionMin} onChange={set('tiempoPreparacionMin')} required />
+            <span className="campo-label requerido">Preparación (min)</span>
+            <input
+              className="input"
+              type="number"
+              min="1"
+              step="1"
+              value={form.tiempoPreparacionMin}
+              onChange={set('tiempoPreparacionMin')}
+              required
+              {...estadoCampo('tiempoPreparacionMin')}
+            />
+            <ErrorCampo id="error-tiempoPreparacionMin" mensaje={errores.tiempoPreparacionMin} />
           </label>
 
           {esNuevo && (
             <fieldset className="campo-ancho form-inventario">
               <legend className="campo-label">Inventario inicial</legend>
               <label className="campo">
-                <span className="campo-sub">Existencias</span>
-                <input className="input" type="number" min="0" step="1" value={form.stock} onChange={set('stock')} required />
+                <span className="campo-sub requerido">Existencias</span>
+                <input className="input" type="number" min="0" step="1" value={form.stock} onChange={set('stock')} required {...estadoCampo('stock')} />
+                <ErrorCampo id="error-stock" mensaje={errores.stock} />
               </label>
               <label className="campo">
-                <span className="campo-sub">Avisar al llegar a</span>
-                <input className="input" type="number" min="0" step="1" value={form.puntoReorden} onChange={set('puntoReorden')} required />
+                <span className="campo-sub requerido">Avisar al llegar a</span>
+                <input className="input" type="number" min="0" step="1" value={form.puntoReorden} onChange={set('puntoReorden')} required {...estadoCampo('puntoReorden')} />
+                <ErrorCampo id="error-puntoReorden" mensaje={errores.puntoReorden} />
               </label>
               <label className="campo">
-                <span className="campo-sub">Reponer de a</span>
-                <input className="input" type="number" min="1" step="1" value={form.cantidadReposicion} onChange={set('cantidadReposicion')} required />
+                <span className="campo-sub requerido">Reponer de a</span>
+                <input className="input" type="number" min="1" step="1" value={form.cantidadReposicion} onChange={set('cantidadReposicion')} required {...estadoCampo('cantidadReposicion')} />
+                <ErrorCampo id="error-cantidadReposicion" mensaje={errores.cantidadReposicion} />
               </label>
             </fieldset>
           )}

@@ -40,7 +40,7 @@ const FilaProducto = ({ producto, puedeEditar, onCambio, onEditar }) => {
       <div className="producto-info">
         <div className="producto-nombre">
           <strong>{producto.nombre}</strong>
-          {producto.destacado && <span className="chip">Destacado</span>}
+          {producto.destacado && <span className="chip chip-destacado">Destacado</span>}
           {producto.etiqueta && <span className="chip chip-suave">{producto.etiqueta}</span>}
         </div>
         <div className="producto-meta">

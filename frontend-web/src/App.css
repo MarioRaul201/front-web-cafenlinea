@@ -3,27 +3,30 @@
    ========================================================= */
 :root,
 [data-bs-theme='light'] {
-  --bg: #f6f7f5;
+  --bg: #f6f7f9;
   --surface: #ffffff;
-  --surface-2: #f1f4f2;
-  --border: #e2e8e4;
-  --border-strong: #cfd8d3;
-  --text: #17231e;
-  --text-muted: #5d6d66;
-  --text-subtle: #84938c;
+  --surface-2: #eef1f4;
+  --border: #e3e7ec;
+  --border-strong: #cdd4dc;
+  --text: #111827;
+  --text-muted: #4b5563;
 
   --primary: #1f6b57;
   --primary-hover: #185746;
   --primary-soft: #e5f1ec;
   --on-primary: #ffffff;
-  --accent: #c98a2b;
+  --accent: #b45309;
+  --accent-soft: #fef3c7;
+  --on-accent: #ffffff;
 
   --danger: #b4372f;
+  --on-danger: #ffffff;
   --danger-hover: #962c25;
   --danger-soft: #fbe9e7;
 
   --hero-from: #173c35;
   --hero-to: #24654f;
+  --on-hero: #eef6f2;
 
   /* Un color por estado del pedido */
   --st-pendiente-bg: #fdf1dc;
@@ -34,8 +37,8 @@
   --st-preparacion-fg: #6a43a3;
   --st-listo-bg: #dff3e8;
   --st-listo-fg: #1d6d47;
-  --st-entregado-bg: #e9efec;
-  --st-entregado-fg: #3e5a4e;
+  --st-entregado-bg: #eceff3;
+  --st-entregado-fg: #3f4a57;
   --st-cancelado-bg: #fbe9e7;
   --st-cancelado-fg: #a3342d;
 
@@ -48,44 +51,79 @@
   --tone-3-bg: #f3ecd6;
   --tone-3-fg: #87671d;
 
-  --skeleton: #e9eeeb;
-  --skeleton-shine: #f5f8f6;
-  --overlay: rgba(13, 22, 18, 0.45);
+  --skeleton: #e9edf1;
+  --skeleton-shine: #f5f7f9;
+  --overlay: rgba(10, 16, 14, 0.45);
 
-  --shadow-sm: 0 1px 2px rgba(16, 24, 20, 0.05);
-  --shadow-md: 0 1px 2px rgba(16, 24, 20, 0.04), 0 8px 24px rgba(16, 24, 20, 0.07);
-  --shadow-lg: 0 12px 48px rgba(16, 24, 20, 0.18);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.16);
   --focus-ring: 0 0 0 3px rgba(31, 107, 87, 0.25);
 
   --radius-lg: 18px;
   --radius: 14px;
   --radius-sm: 10px;
   --topbar-h: 64px;
+
+  /* Espacios: escala de 4 px */
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.25rem;  /* 20 */
+  --space-6: 1.5rem;   /* 24 */
+  --space-7: 1.75rem;  /* 28 */
+  --space-8: 2rem;     /* 32 */
+  --space-9: 2.25rem;  /* 36 */
+  --space-10: 2.5rem;  /* 40 */
+  --space-12: 3rem;    /* 48 */
+
+  /* Tipografías: Fraunces solo para la marca y los títulos; Inter para todo lo demás */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-texto: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Tipografía: jerarquía de tamaños */
+  --fs-display: 2.25rem;   /* 36: portada del login */
+  --fs-titulo: 1.75rem;     /* 28: título de pantalla */
+  --fs-titulo-movil: 1.5rem; /* 24: título de pantalla en celular */
+  --fs-subtitulo: 1.25rem;  /* 20: título de ventana */
+  --fs-seccion: 1rem;       /* 16: apartados */
+  --fs-texto: 0.9375rem;    /* 15: texto normal */
+  --fs-boton: 0.9375rem;    /* 15: botones */
+  --fs-auxiliar: 0.8125rem; /* 13: ayudas */
+  --fs-mini: 0.75rem;       /* 12: mínimo permitido */
+
+  /* Alturas de controles (área táctil) */
+  --control-h: 44px;
+  --control-h-sm: 36px;
 }
 
 /* Tema oscuro (se activa con data-bs-theme="dark" desde App.jsx) */
 [data-bs-theme='dark'] {
-  --bg: #0d1311;
-  --surface: #141c19;
-  --surface-2: #1a2420;
-  --border: #24302b;
-  --border-strong: #33423b;
-  --text: #e6eeea;
-  --text-muted: #9aaba3;
-  --text-subtle: #74857d;
+  --bg: #0f1214;
+  --surface: #171b1f;
+  --surface-2: #1d2227;
+  --border: #2a3037;
+  --border-strong: #3a424b;
+  --text: #e8eaed;
+  --text-muted: #a3abb5;
 
   --primary: #3fa585;
   --primary-hover: #55b997;
   --primary-soft: rgba(63, 165, 133, 0.14);
   --on-primary: #08130f;
-  --accent: #e0a648;
+  --accent: #f59e0b;
+  --accent-soft: #3a2a0e;
+  --on-accent: #1a1206;
 
   --danger: #e0675e;
+  --on-danger: #1a0806;
   --danger-hover: #ea8780;
   --danger-soft: rgba(224, 103, 94, 0.14);
 
-  --hero-from: #132a24;
+  --hero-from: #0f2a23;
   --hero-to: #1b4a3c;
+  --on-hero: #e6efeb;
 
   --st-pendiente-bg: rgba(224, 166, 72, 0.16);
   --st-pendiente-fg: #ebbd6f;
@@ -95,8 +133,8 @@
   --st-preparacion-fg: #c4a6ee;
   --st-listo-bg: rgba(63, 165, 133, 0.18);
   --st-listo-fg: #73cfa9;
-  --st-entregado-bg: rgba(154, 171, 163, 0.14);
-  --st-entregado-fg: #aebfb7;
+  --st-entregado-bg: #232930;
+  --st-entregado-fg: #b6bec8;
   --st-cancelado-bg: rgba(224, 103, 94, 0.15);
   --st-cancelado-fg: #ef958e;
 
@@ -109,8 +147,8 @@
   --tone-3-bg: rgba(196, 160, 66, 0.14);
   --tone-3-fg: #dcc07a;
 
-  --skeleton: #1c2622;
-  --skeleton-shine: #24302b;
+  --skeleton: #1d2227;
+  --skeleton-shine: #262c32;
   --overlay: rgba(0, 0, 0, 0.6);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -141,8 +179,8 @@ body.modal-abierto {
 
 .app-body {
   flex: 1;
-  padding-top: 1.75rem;
-  padding-bottom: 3rem;
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-12);
 }
 
 button:focus-visible,
@@ -161,8 +199,8 @@ textarea:focus-visible,
 
 .texto-error {
   color: var(--danger);
-  font-size: 0.85rem;
-  margin: 0.4rem 0 0;
+  font-size: var(--fs-auxiliar);
+  margin: var(--space-2) 0 0;
 }
 
 .mono {
@@ -182,7 +220,7 @@ textarea:focus-visible,
 .con-icono {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 /* =========================================================
@@ -199,14 +237,14 @@ textarea:focus-visible,
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1.25rem;
+  gap: var(--space-5);
   min-height: var(--topbar-h);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: var(--space-3);
   color: var(--text);
   text-decoration: none;
 }
@@ -233,13 +271,14 @@ textarea:focus-visible,
 }
 
 .brand-name {
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: var(--fs-seccion);
   letter-spacing: -0.01em;
 }
 
 .brand-tag {
-  font-size: 0.75rem;
+  font-size: var(--fs-mini);
   color: var(--text-muted);
 }
 
@@ -264,7 +303,7 @@ textarea:focus-visible,
 .cafeteria-select {
   width: 100%;
   appearance: none;
-  padding: 0.55rem 2.2rem 0.55rem 2.4rem;
+  padding: var(--space-2) var(--space-9) var(--space-2) var(--space-10);
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface-2)
@@ -272,7 +311,7 @@ textarea:focus-visible,
     no-repeat right 0.9rem center;
   color: var(--text);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--fs-texto);
   text-overflow: ellipsis;
   cursor: pointer;
 }
@@ -284,7 +323,7 @@ textarea:focus-visible,
 .cafeteria-fija {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: var(--space-2);
   color: var(--primary);
   min-width: 0;
   max-width: 100%;
@@ -304,7 +343,7 @@ textarea:focus-visible,
 
 .cafeteria-fija strong {
   color: var(--text);
-  font-size: 0.92rem;
+  font-size: var(--fs-texto);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -312,27 +351,27 @@ textarea:focus-visible,
 
 .cafeteria-fija small {
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--fs-mini);
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: var(--control-h);
+  height: var(--control-h);
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
   color: var(--text-muted);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
 }
 
 .icon-btn:hover:not(:disabled) {
@@ -341,9 +380,13 @@ textarea:focus-visible,
   background: var(--surface-2);
 }
 
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
 .icon-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .icon-btn.is-on {
@@ -355,8 +398,8 @@ textarea:focus-visible,
 .user-chip {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.2rem 0.3rem;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1);
 }
 
 .user-avatar {
@@ -384,7 +427,7 @@ textarea:focus-visible,
 }
 
 .user-text strong {
-  font-size: 0.88rem;
+  font-size: var(--fs-texto);
   max-width: 160px;
   white-space: nowrap;
   overflow: hidden;
@@ -392,13 +435,13 @@ textarea:focus-visible,
 }
 
 .user-text small {
-  font-size: 0.74rem;
+  font-size: var(--fs-mini);
   color: var(--text-muted);
 }
 
 .tabs {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--space-1);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -411,13 +454,13 @@ textarea:focus-visible,
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.7rem 0.9rem 0.8rem;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-3);
   border: 0;
   background: none;
   color: var(--text-muted);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--fs-texto);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -451,8 +494,8 @@ textarea:focus-visible,
   padding: 0 6px;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
-  font-size: 0.72rem;
+  color: var(--on-accent);
+  font-size: var(--fs-mini);
   font-weight: 700;
   display: inline-grid;
   place-items: center;
@@ -466,22 +509,33 @@ textarea:focus-visible,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0.55rem 1rem;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: var(--space-2) var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--fs-boton);
   line-height: 1.2;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.boton:active:not(:disabled):not(.is-disabled) {
+  transform: scale(0.97);
+}
+
+.boton:focus-visible,
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .boton:disabled,
 .boton.is-disabled {
-  opacity: 0.6;
-  cursor: default;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .boton-primario {
@@ -505,7 +559,7 @@ textarea:focus-visible,
 
 .boton-peligro {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
 }
 
 .boton-peligro:hover:not(:disabled) {
@@ -524,7 +578,7 @@ textarea:focus-visible,
 .boton-texto {
   background: transparent;
   color: var(--primary);
-  padding-inline: 0.5rem;
+  padding-inline: var(--space-2);
 }
 
 .boton-texto:hover:not(:disabled) {
@@ -532,42 +586,70 @@ textarea:focus-visible,
 }
 
 .boton-mini {
-  padding: 0.15rem 0.45rem;
-  font-size: 0.78rem;
+  min-height: var(--control-h-sm);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--fs-auxiliar);
 }
 
 .boton-bloque {
   width: 100%;
-  padding-block: 0.75rem;
+  padding-block: var(--space-3);
 }
 
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  margin-bottom: 1rem;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
   min-width: 0;
 }
 
 .campo-label {
-  font-size: 0.82rem;
+  font-size: var(--fs-auxiliar);
   font-weight: 600;
   color: var(--text);
 }
 
 .campo-sub {
-  font-size: 0.78rem;
+  font-size: var(--fs-auxiliar);
   color: var(--text-muted);
+}
+
+/* Campo obligatorio: asterisco después de la etiqueta */
+.requerido::after {
+  content: ' *';
+  color: var(--danger);
+}
+
+.campo-error {
+  font-size: var(--fs-auxiliar);
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.nota-requeridos {
+  font-size: var(--fs-auxiliar);
+  color: var(--text-muted);
+  margin-bottom: var(--space-4);
 }
 
 .input {
   width: 100%;
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--control-h);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
-  font-size: 0.92rem;
+  font-size: var(--fs-texto);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px var(--danger-soft);
 }
 
 .input:focus {
@@ -588,23 +670,23 @@ textarea.input {
 .input-grupo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 96px;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .input-codigo {
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 1.6rem;
+  font-size: var(--fs-titulo);
   letter-spacing: 0.3em;
   text-align: center;
   text-transform: uppercase;
-  padding-block: 0.7rem;
+  padding-block: var(--space-3);
 }
 
 .alerta {
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  margin-bottom: 1rem;
+  font-size: var(--fs-texto);
+  margin-bottom: var(--space-4);
 }
 
 .alerta-error {
@@ -625,11 +707,11 @@ textarea.input {
 .chip {
   display: inline-flex;
   align-items: center;
-  padding: 0.1rem 0.5rem;
+  padding: 0.1rem var(--space-2);
   border-radius: 999px;
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: 0.72rem;
+  font-size: var(--fs-mini);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -641,15 +723,21 @@ textarea.input {
 
 .chip-nuevo {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
+}
+
+/* Producto destacado en el menú */
+.chip-destacado {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .estado-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.18rem 0.6rem;
+  padding: 0.18rem var(--space-2);
   border-radius: 999px;
-  font-size: 0.76rem;
+  font-size: var(--fs-mini);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -662,14 +750,14 @@ textarea.input {
 .estado-badge.estado-cancelado { background: var(--st-cancelado-bg); color: var(--st-cancelado-fg); }
 
 .vista-sub .estado-badge {
-  margin-left: 0.5rem;
+  margin-left: var(--space-2);
 }
 
 /* Interruptor (disponible / agotado) */
 .switch {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   cursor: pointer;
   user-select: none;
 }
@@ -721,7 +809,7 @@ textarea.input {
 }
 
 .switch-texto {
-  font-size: 0.8rem;
+  font-size: var(--fs-auxiliar);
   font-weight: 600;
   color: var(--text-muted);
   min-width: 64px;
@@ -730,12 +818,12 @@ textarea.input {
 .check {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
+  gap: var(--space-2);
   cursor: pointer;
 }
 
 .check input {
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
   accent-color: var(--primary);
   width: 16px;
   height: 16px;
@@ -745,7 +833,7 @@ textarea.input {
 .check span {
   display: flex;
   flex-direction: column;
-  font-size: 0.9rem;
+  font-size: var(--fs-texto);
 }
 
 .check small {
@@ -759,13 +847,14 @@ textarea.input {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--space-5);
 }
 
 .vista-titulo {
-  font-size: 1.6rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-titulo);
   font-weight: 700;
   letter-spacing: -0.02em;
   margin-bottom: 0.15rem;
@@ -775,24 +864,24 @@ textarea.input {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
+  gap: var(--space-1) var(--space-3);
   color: var(--text-muted);
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--fs-texto);
 }
 
 .vista-acciones {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .en-vivo {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
+  gap: var(--space-2);
+  font-size: var(--fs-auxiliar);
   color: var(--st-listo-fg);
   font-weight: 600;
 }
@@ -820,8 +909,8 @@ textarea.input {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 1rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .segmentado {
@@ -837,13 +926,13 @@ textarea.input {
 .segmentado button {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.4rem 0.75rem;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
   border: 0;
   border-radius: 7px;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-auxiliar);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -860,8 +949,8 @@ textarea.input {
 }
 
 .segmentado-count {
-  font-size: 0.72rem;
-  color: var(--text-subtle);
+  font-size: var(--fs-mini);
+  color: var(--text-muted);
 }
 
 .buscador {
@@ -871,7 +960,7 @@ textarea.input {
 }
 
 .buscador .input {
-  padding-left: 2.2rem;
+  padding-left: var(--space-9);
 }
 
 .buscador-icono {
@@ -879,36 +968,36 @@ textarea.input {
   left: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-subtle);
+  color: var(--text-muted);
   pointer-events: none;
 }
 
 .stats {
   list-style: none;
   padding: 0;
-  margin: 0 0 1.25rem;
+  margin: 0 0 var(--space-5);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .stats li {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  padding: 0.9rem 1rem;
+  padding: var(--space-4) var(--space-4);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 
 .stats span {
-  font-size: 0.8rem;
+  font-size: var(--fs-auxiliar);
   color: var(--text-muted);
 }
 
 .stats strong {
-  font-size: 1.35rem;
+  font-size: var(--fs-subtitulo);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -919,7 +1008,7 @@ textarea.input {
 .tablero {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+  gap: var(--space-4);
   align-items: start;
 }
 
@@ -940,14 +1029,14 @@ textarea.input {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 0.5rem;
-  padding: 0.85rem 1rem 0.7rem;
+  column-gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-3);
   border-top: 3px solid var(--col);
   border-radius: var(--radius) var(--radius) 0 0;
 }
 
 .columna-header h2 {
-  font-size: 0.95rem;
+  font-size: var(--fs-seccion);
   font-weight: 700;
   margin: 0;
   color: var(--col);
@@ -955,8 +1044,8 @@ textarea.input {
 
 .columna-header small {
   grid-column: 1 / -1;
-  font-size: 0.75rem;
-  color: var(--text-subtle);
+  font-size: var(--fs-mini);
+  color: var(--text-muted);
 }
 
 .columna-count {
@@ -969,38 +1058,40 @@ textarea.input {
   background: var(--surface);
   color: var(--text);
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: var(--fs-auxiliar);
 }
 
 .columna-body {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  padding: 0 0.65rem 0.75rem;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
   min-height: 90px;
 }
 
 .columna-vacia {
-  margin: 0.5rem 0;
-  padding: 1.25rem 0.5rem;
+  margin: var(--space-2) 0;
+  padding: var(--space-5) var(--space-2);
   text-align: center;
-  font-size: 0.85rem;
-  color: var(--text-subtle);
+  font-size: var(--fs-auxiliar);
+  color: var(--text-muted);
   border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius-sm);
 }
 
+/* La franja izquierda toma el color de la columna (estado del pedido) */
 .pedido-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--col, var(--border-strong));
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
   transition: box-shadow 0.15s, border-color 0.15s;
 }
 
 .pedido-card:hover {
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
 }
 
 .pedido-card.is-nuevo {
@@ -1012,14 +1103,14 @@ textarea.input {
 .pedido-card.is-skeleton {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.9rem;
+  gap: var(--space-2);
+  padding: var(--space-4);
 }
 
 .pedido-card-main {
   display: block;
   width: 100%;
-  padding: 0.8rem 0.9rem 0.6rem;
+  padding: var(--space-3) var(--space-4) var(--space-2);
   border: 0;
   background: none;
   color: inherit;
@@ -1030,20 +1121,20 @@ textarea.input {
 .pedido-card-top {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 0.35rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
 .pedido-folio {
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: var(--fs-texto);
 }
 
 .pedido-hace {
   margin-left: auto;
-  font-size: 0.75rem;
-  color: var(--text-subtle);
+  font-size: var(--fs-mini);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -1051,17 +1142,17 @@ textarea.input {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  font-size: 0.82rem;
+  gap: var(--space-1);
+  font-size: var(--fs-auxiliar);
   color: var(--text-muted);
-  margin-bottom: 0.55rem;
+  margin-bottom: var(--space-2);
 }
 
 .cuenta {
-  padding: 0.05rem 0.45rem;
+  padding: 0.05rem var(--space-2);
   border-radius: 999px;
   font-weight: 700;
-  font-size: 0.74rem;
+  font-size: var(--fs-mini);
   background: var(--surface-2);
   color: var(--text-muted);
 }
@@ -1073,16 +1164,16 @@ textarea.input {
 .pedido-items {
   list-style: none;
   padding: 0;
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: var(--space-1);
 }
 
 .pedido-items li {
   display: flex;
-  gap: 0.45rem;
-  font-size: 0.9rem;
+  gap: var(--space-2);
+  font-size: var(--fs-texto);
   line-height: 1.35;
 }
 
@@ -1100,14 +1191,14 @@ textarea.input {
 
 .pedido-notas {
   display: flex;
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: flex-start;
-  margin: 0 0 0.5rem;
-  padding: 0.45rem 0.6rem;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-2);
   border-radius: 8px;
   background: var(--st-pendiente-bg);
   color: var(--st-pendiente-fg);
-  font-size: 0.82rem;
+  font-size: var(--fs-auxiliar);
   line-height: 1.35;
 }
 
@@ -1121,36 +1212,36 @@ textarea.input {
 }
 
 .pedido-notas-grande {
-  font-size: 0.92rem;
-  padding: 0.7rem 0.85rem;
+  font-size: var(--fs-texto);
+  padding: var(--space-3) var(--space-3);
 }
 
 .pedido-card-foot {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 0.85rem;
-  padding-top: 0.45rem;
+  font-size: var(--fs-auxiliar);
+  padding-top: var(--space-2);
   border-top: 1px dashed var(--border);
 }
 
 .pedido-card-acciones {
-  padding: 0 0.9rem 0.8rem;
+  padding: 0 var(--space-4) var(--space-3);
 }
 
 .pedido-card-acciones .texto-error {
-  font-size: 0.78rem;
+  font-size: var(--fs-auxiliar);
 }
 
 .acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .acciones-compactas .boton {
-  padding: 0.45rem 0.75rem;
-  font-size: 0.84rem;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--fs-auxiliar);
 }
 
 .acciones-compactas .boton-primario {
@@ -1172,7 +1263,7 @@ textarea.input {
 .capa-modal {
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 .capa-drawer {
@@ -1211,33 +1302,34 @@ textarea.input {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1.1rem 1.25rem 0.9rem;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-4);
   border-bottom: 1px solid var(--border);
 }
 
 .panel-title {
-  font-size: 1.15rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-subtitulo);
   font-weight: 700;
   margin: 0;
 }
 
 .panel-subtitle {
-  margin-top: 0.35rem;
+  margin-top: var(--space-1);
 }
 
 .panel-body {
   flex: 1;
   overflow-y: auto;
-  padding: 1.1rem 1.25rem;
+  padding: var(--space-4) var(--space-5);
 }
 
 .panel-footer {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0.9rem 1.25rem;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
   border-top: 1px solid var(--border);
 }
 
@@ -1254,18 +1346,18 @@ textarea.input {
 .detalle-datos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0 0 1.25rem;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
 }
 
 .detalle-datos div {
-  padding: 0.65rem 0.8rem;
+  padding: var(--space-3) var(--space-3);
   background: var(--surface-2);
   border-radius: var(--radius-sm);
 }
 
 .detalle-datos dt {
-  font-size: 0.75rem;
+  font-size: var(--fs-mini);
   font-weight: 500;
   color: var(--text-muted);
 }
@@ -1276,33 +1368,31 @@ textarea.input {
 }
 
 .detalle-seccion {
-  margin-bottom: 1.4rem;
+  margin-bottom: var(--space-6);
 }
 
 .detalle-titulo {
-  font-size: 0.8rem;
+  font-size: var(--fs-seccion);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-  margin-bottom: 0.6rem;
+  color: var(--text);
+  margin-bottom: var(--space-2);
 }
 
 .tabla {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: var(--fs-texto);
 }
 
 .tabla th,
 .tabla td {
-  padding: 0.55rem 0.6rem;
+  padding: var(--space-2) var(--space-2);
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
 
 .tabla thead th {
-  font-size: 0.75rem;
+  font-size: var(--fs-mini);
   font-weight: 600;
   color: var(--text-muted);
   text-align: left;
@@ -1328,7 +1418,7 @@ textarea.input {
 
 .tabla-historial th,
 .tabla-historial td {
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
 }
 
 .tabla-historial tbody tr:last-child td {
@@ -1367,8 +1457,8 @@ textarea.input {
 .timeline li {
   position: relative;
   display: flex;
-  gap: 0.75rem;
-  padding-bottom: 0.9rem;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
 }
 
 .timeline li:not(:last-child)::before {
@@ -1384,11 +1474,11 @@ textarea.input {
 .timeline li div {
   display: flex;
   flex-direction: column;
-  font-size: 0.9rem;
+  font-size: var(--fs-texto);
 }
 
 .timeline li .texto-muted {
-  font-size: 0.8rem;
+  font-size: var(--fs-auxiliar);
 }
 
 .timeline-punto {
@@ -1396,7 +1486,7 @@ textarea.input {
   height: 12px;
   margin-top: 5px;
   border-radius: 999px;
-  background: var(--text-subtle);
+  background: var(--text-muted);
   flex-shrink: 0;
 }
 
@@ -1420,8 +1510,8 @@ textarea.input {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border);
 }
 
@@ -1462,19 +1552,19 @@ textarea.input {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .producto-nombre strong {
-  font-size: 0.95rem;
+  font-size: var(--fs-texto);
   overflow-wrap: anywhere;
 }
 
 .producto-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 0.9rem;
-  font-size: 0.8rem;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--fs-auxiliar);
   color: var(--text-muted);
   margin-top: 0.15rem;
 }
@@ -1483,7 +1573,7 @@ textarea.input {
   display: grid;
   grid-template-columns: auto auto;
   align-items: center;
-  column-gap: 0.4rem;
+  column-gap: var(--space-2);
   text-align: right;
   min-width: 110px;
 }
@@ -1492,15 +1582,15 @@ textarea.input {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.25rem;
+  gap: var(--space-1);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .producto-stock small {
   grid-row: 2;
-  font-size: 0.72rem;
-  color: var(--text-subtle);
+  font-size: var(--fs-mini);
+  color: var(--text-muted);
 }
 
 .producto-stock .boton {
@@ -1516,15 +1606,15 @@ textarea.input {
 .producto-acciones {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-2);
 }
 
 /* Formulario de producto */
 .form-imagen {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .imagen-preview {
@@ -1533,7 +1623,7 @@ textarea.input {
   border-radius: var(--radius);
   background: var(--surface-2);
   border: 1px dashed var(--border-strong);
-  color: var(--text-subtle);
+  color: var(--text-muted);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -1550,7 +1640,7 @@ textarea.input {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .form-imagen-acciones small {
@@ -1560,7 +1650,7 @@ textarea.input {
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 1rem;
+  column-gap: var(--space-4);
 }
 
 .campo-ancho {
@@ -1570,22 +1660,22 @@ textarea.input {
 .form-inventario {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 0.75rem;
+  gap: 0 var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 0.6rem 0.9rem 0;
-  margin: 0 0 1rem;
+  padding: var(--space-2) var(--space-4) 0;
+  margin: 0 0 var(--space-4);
 }
 
 .form-inventario legend {
   float: none;
   width: auto;
-  padding: 0 0.3rem;
+  padding: 0 var(--space-1);
   margin: 0;
 }
 
 .form-grid .check {
-  margin-bottom: 0.9rem;
+  margin-bottom: var(--space-4);
 }
 
 /* =========================================================
@@ -1597,14 +1687,14 @@ textarea.input {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .cafeteria-card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.9rem;
-  padding: 1.1rem;
+  gap: var(--space-4);
+  padding: var(--space-4);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1630,18 +1720,18 @@ textarea.input {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.2rem;
-  font-size: 0.88rem;
+  gap: var(--space-1);
+  font-size: var(--fs-texto);
   min-width: 0;
 }
 
 .cafeteria-card-info strong {
-  font-size: 1rem;
+  font-size: var(--fs-seccion);
   overflow-wrap: anywhere;
 }
 
 .cafeteria-card-info .estado-badge {
-  margin-top: 0.35rem;
+  margin-top: var(--space-1);
 }
 
 .cafeteria-card-acciones {
@@ -1665,10 +1755,14 @@ textarea.input {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 2rem;
-  padding: 2.5rem 3rem;
+  gap: var(--space-8);
+  padding: var(--space-10) var(--space-12);
   background: linear-gradient(150deg, var(--hero-from), var(--hero-to));
-  color: #eef6f2;
+  color: var(--on-hero);
+}
+
+.brand-light {
+  color: var(--on-hero);
 }
 
 .brand-light .brand-mark {
@@ -1677,17 +1771,18 @@ textarea.input {
 }
 
 .login-aside-title {
-  font-size: 2.2rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
-  margin-bottom: 0.8rem;
+  margin-bottom: var(--space-3);
 }
 
 .login-aside-text {
   max-width: 420px;
-  color: rgba(238, 246, 242, 0.8);
-  margin-bottom: 1.5rem;
+  color: color-mix(in srgb, var(--on-hero) 80%, transparent);
+  margin-bottom: var(--space-6);
 }
 
 .login-features {
@@ -1696,26 +1791,26 @@ textarea.input {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .login-features li {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: var(--space-3);
   font-weight: 500;
 }
 
 .login-aside-foot {
   margin: 0;
-  font-size: 0.82rem;
-  color: rgba(238, 246, 242, 0.6);
+  font-size: var(--fs-auxiliar);
+  color: color-mix(in srgb, var(--on-hero) 70%, transparent);
 }
 
 .login-main {
   display: grid;
   place-items: center;
-  padding: 2rem 1rem;
+  padding: var(--space-8) var(--space-4);
 }
 
 .login-card {
@@ -1725,20 +1820,72 @@ textarea.input {
 
 .login-brand-mobile {
   display: none;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-6);
 }
 
 .login-title {
-  font-size: 1.6rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-titulo);
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-1);
 }
 
 .login-sub {
   color: var(--text-muted);
-  font-size: 0.92rem;
-  margin-bottom: 1.5rem;
+  font-size: var(--fs-texto);
+  margin-bottom: var(--space-6);
+}
+
+/* Enlace para cambiar entre "Inicia sesión" y "Registra tu cafetería" */
+.login-cambio {
+  margin: var(--space-4) 0 0;
+  text-align: center;
+  font-size: var(--fs-auxiliar);
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   Registro de dueño
+   ========================================================= */
+.registro-card {
+  max-width: 560px;
+}
+
+.registro-seccion {
+  border: 0;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  min-width: 0;
+}
+
+.registro-legend {
+  font-size: var(--fs-seccion);
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: var(--space-3);
+  padding: 0;
+}
+
+/* =========================================================
+   Vendedores
+   ========================================================= */
+.vendedores-grupo + .vendedores-grupo {
+  margin-top: var(--space-6);
+}
+
+.vendedores-cafeteria {
+  font-size: var(--fs-seccion);
+  font-weight: 700;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.cafeteria-card-icono img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
 }
 
 /* =========================================================
@@ -1746,7 +1893,7 @@ textarea.input {
    ========================================================= */
 .empty-state {
   text-align: center;
-  padding: 3rem 1.5rem;
+  padding: var(--space-12) var(--space-6);
   background: var(--surface);
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius);
@@ -1754,13 +1901,13 @@ textarea.input {
 
 .empty-title {
   font-weight: 700;
-  font-size: 1.05rem;
-  margin-bottom: 0.3rem;
+  font-size: var(--fs-seccion);
+  margin-bottom: var(--space-1);
 }
 
 .empty-text {
   color: var(--text-muted);
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 }
 
 .empty-text:last-child {
@@ -1778,7 +1925,7 @@ textarea.input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   color: var(--text-muted);
   background: var(--bg);
 }
@@ -1811,7 +1958,7 @@ textarea.input {
 
 .tarjeta .skeleton-fila {
   height: 18px;
-  margin: 1.1rem 1rem;
+  margin: var(--space-4) var(--space-4);
   width: auto !important;
 }
 
@@ -1886,12 +2033,12 @@ textarea.input {
 
 @media (max-width: 767.98px) {
   .app-body {
-    padding-top: 1.25rem;
+    padding-top: var(--space-5);
   }
 
   .topbar-inner {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0.75rem;
+    gap: var(--space-3);
   }
 
   .brand-text {
@@ -1907,7 +2054,7 @@ textarea.input {
   }
 
   .vista-titulo {
-    font-size: 1.35rem;
+    font-size: var(--fs-titulo-movil);
   }
 
   .buscador {
@@ -1929,7 +2076,7 @@ textarea.input {
 
   .producto-fila {
     grid-template-columns: 44px minmax(0, 1fr);
-    gap: 0.4rem 0.8rem;
+    gap: var(--space-2) var(--space-3);
   }
 
   .producto-thumb {
@@ -1941,7 +2088,7 @@ textarea.input {
     grid-column: 2;
     display: flex;
     align-items: baseline;
-    gap: 0.35rem;
+    gap: var(--space-1);
     text-align: left;
     min-width: 0;
   }
