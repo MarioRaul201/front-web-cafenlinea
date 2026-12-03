@@ -9,6 +9,7 @@ import {
   IconMoon,
   IconStore,
   IconSun,
+  IconUser,
 } from './Icons'
 
 const ETIQUETA_ROL = { JEFE: 'Dueño', VENDEDOR: 'Vendedor' }
@@ -31,7 +32,12 @@ export const Topbar = ({
     { id: 'pedidos', label: 'Pedidos', Icon: IconClipboard, badge: nuevosPendientes },
     { id: 'historial', label: 'Historial', Icon: IconHistory },
     { id: 'productos', label: 'Productos', Icon: IconBox },
-    ...(esJefe ? [{ id: 'cafeterias', label: 'Cafeterías', Icon: IconStore }] : []),
+    ...(esJefe
+      ? [
+          { id: 'cafeterias', label: 'Cafeterías', Icon: IconStore },
+          { id: 'vendedores', label: 'Vendedores', Icon: IconUser },
+        ]
+      : []),
   ]
 
   // Cafeterías agrupadas por escuela para el selector del jefe

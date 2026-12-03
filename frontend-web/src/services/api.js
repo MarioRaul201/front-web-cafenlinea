@@ -289,3 +289,38 @@ export const registrarCafeteria = async ({ nombre, ubicacion, escuelaId, nombreE
   )
   return data.registrarCafeteria
 }
+
+// ---------------------------------------------------------------
+// Registro de dueños y cuentas de vendedores
+// ---------------------------------------------------------------
+// Público: crea la cuenta del dueño (JEFE), su negocio (en revisión) y su primera cafetería.
+// Devuelve la sesión ya iniciada.
+export const registrarMiCafeteria = async (input) => {
+  const data = await graphqlRequest(
+    `mutation RegistroDueno($input: RegistroCafeteriaInput!) {
+      registrarMiCafeteria(input: $input) {
+        negocio { id }
+        sesion { token expiraEn usuario { ${USUARIO} } }
+      }
+    }`,
+    { input },
+  )
+  return data.registrarMiCafeteria
+}
+
+// JEFE: vendedores de todas sus cafeterías
+export const getMisVendedores = async () => {
+  const data = await graphqlRequest(`query { misVendedores { ${USUARIO} } }`)
+  return data.misVendedores
+}
+
+// JEFE: crea la cuenta de un vendedor en una de sus cafeterías
+export const registrarVendedor = async (cafeteriaId, cuenta) => {
+  const data = await graphqlRequest(
+    `mutation NuevoVendedor($cafeteriaId: ID!, $cuenta: CuentaInput!) {
+      registrarVendedor(cafeteriaId: $cafeteriaId, cuenta: $cuenta) { ${USUARIO} }
+    }`,
+    { cafeteriaId, cuenta },
+  )
+  return data.registrarVendedor
+}

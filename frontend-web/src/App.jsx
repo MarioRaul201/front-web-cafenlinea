@@ -5,12 +5,15 @@ import TableroPedidos from './components/pedidos/TableroPedidos'
 import Historial from './components/pedidos/Historial'
 import Productos from './components/productos/Productos'
 import Cafeterias from './components/cafeterias/Cafeterias'
+import Vendedores from './components/vendedores/Vendedores'
 import useColaPedidos from './hooks/useColaPedidos'
 import * as api from './services/api'
 import './App.css'
 
 const ROLES_PERMITIDOS = ['VENDEDOR', 'JEFE']
-const VISTAS = ['pedidos', 'historial', 'productos', 'cafeterias']
+const VISTAS = ['pedidos', 'historial', 'productos', 'cafeterias', 'vendedores']
+// Secciones que solo ve el dueño
+const VISTAS_JEFE = ['cafeterias', 'vendedores']
 
 // Preferencias de este navegador (si no hay almacenamiento, se usan los valores por defecto)
 const KEYS = {
@@ -111,6 +114,14 @@ function App() {
     entrar(sesion.token, sesion.usuario)
   }
 
+  // Registro de un dueño nuevo: el backend devuelve la sesión ya iniciada
+  const handleRegistro = async (datos) => {
+    const { sesion } = await api.registrarMiCafeteria(datos)
+    api.setToken(sesion.token)
+    setVista('pedidos')
+    entrar(sesion.token, sesion.usuario)
+  }
+
   const handleLogout = async () => {
     await api.logout()
     cerrarSesionLocal()
@@ -203,13 +214,13 @@ function App() {
   }
 
   if (fase === 'fuera' || !usuario) {
-    return <Login onLogin={handleLogin} avisoInicial={aviso} />
+    return <Login onLogin={handleLogin} onRegistrar={handleRegistro} avisoInicial={aviso} />
   }
 
   const esJefe = usuario.rol === 'JEFE'
   const cafeterias = negocio?.cafeterias ?? []
   const cafeteria = cafeterias.find((c) => c.id === cafeteriaId) ?? null
-  const vistaActual = vista === 'cafeterias' && !esJefe ? 'pedidos' : vista
+  const vistaActual = VISTAS_JEFE.includes(vista) && !esJefe ? 'pedidos' : vista
 
   const renderVista = () => {
     if (errorCarga) {
@@ -242,6 +253,10 @@ function App() {
           onRegistrada={alRegistrarCafeteria}
         />
       )
+    }
+
+    if (vistaActual === 'vendedores') {
+      return <Vendedores cafeterias={cafeterias} cafeteriaId={cafeteriaId} />
     }
 
     if (!cafeteriaId) {
