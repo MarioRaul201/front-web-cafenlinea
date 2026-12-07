@@ -14,23 +14,42 @@ const cuentaRegresiva = (pedido, ahora) => {
   return { texto: `${-min} min tarde`, tono: 'tarde' }
 }
 
+// "1:15 p. m." → hora grande "1:15" y sufijo pequeño "p. m."
+const partirHora = (texto) => {
+  const m = /^(\d{1,2}:\d{2})\s*(.*)$/.exec(texto ?? '')
+  return m ? { hora: m[1], sufijo: m[2] } : { hora: texto, sufijo: '' }
+}
+
 export const TarjetaPedido = ({ pedido, estados, ahora, esNuevo = false, onAbrir, onActualizado }) => {
   const cuenta = cuentaRegresiva(pedido, ahora)
   const piezas = totalPiezas(pedido)
+  const { hora, sufijo } = partirHora(formatHora(pedido.horaRecogida))
 
   return (
-    <article className={`pedido-card${esNuevo ? ' is-nuevo' : ''}`}>
-      <button type="button" className="pedido-card-main" onClick={() => onAbrir(pedido)}>
-        <div className="pedido-card-top">
-          <span className="pedido-folio">{folio(pedido.id)}</span>
-          {esNuevo && <span className="chip chip-nuevo">Nuevo</span>}
-          <span className="pedido-hace">{haceCuanto(pedido.creadoEn, ahora)}</span>
+    <article className={`pedido-card comanda${esNuevo ? ' is-nuevo' : ''}`}>
+      <button
+        type="button"
+        className="pedido-card-main"
+        onClick={() => onAbrir(pedido)}
+        aria-label={`Pedido ${folio(pedido.id)}, recoge ${formatHora(pedido.horaRecogida)}. Ver detalle`}
+      >
+        <div className="comanda-cabeza">
+          <span className="comanda-recoge">
+            <small>
+              <IconClock size={13} /> Recoge
+            </small>
+            <span className="comanda-hora">
+              <strong>{hora}</strong>
+              {sufijo && <span>{sufijo}</span>}
+            </span>
+          </span>
+          {cuenta && <span className={`cuenta cuenta-${cuenta.tono}`}>{cuenta.texto}</span>}
         </div>
 
-        <div className="pedido-recogida">
-          <IconClock size={15} />
-          <span>Recoge {formatHora(pedido.horaRecogida)}</span>
-          {cuenta && <span className={`cuenta cuenta-${cuenta.tono}`}>{cuenta.texto}</span>}
+        <div className="pedido-card-top">
+          <span className="pedido-folio">{folio(pedido.id)}</span>
+          {esNuevo && <span className="sello-nuevo">Nuevo</span>}
+          <span className="pedido-hace">{haceCuanto(pedido.creadoEn, ahora)}</span>
         </div>
 
         <ul className="pedido-items">

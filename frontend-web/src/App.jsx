@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Login from './components/Login'
-import Topbar from './components/Topbar'
+import Lateral from './components/Lateral'
+import Resumen from './components/resumen/Resumen'
 import TableroPedidos from './components/pedidos/TableroPedidos'
 import Historial from './components/pedidos/Historial'
 import Productos from './components/productos/Productos'
@@ -11,9 +12,9 @@ import * as api from './services/api'
 import './App.css'
 
 const ROLES_PERMITIDOS = ['VENDEDOR', 'JEFE']
-const VISTAS = ['pedidos', 'historial', 'productos', 'cafeterias', 'vendedores']
+const VISTAS = ['resumen', 'pedidos', 'historial', 'productos', 'cafeterias', 'vendedores']
 // Secciones que solo ve el dueño
-const VISTAS_JEFE = ['cafeterias', 'vendedores']
+const VISTAS_JEFE = ['resumen', 'cafeterias', 'vendedores']
 
 // Preferencias de este navegador (si no hay almacenamiento, se usan los valores por defecto)
 const KEYS = {
@@ -45,6 +46,9 @@ const vistaDelHash = () => {
   return VISTAS.includes(vista) ? vista : 'pedidos'
 }
 
+// Si la página se abrió sin sección en la URL, el dueño empieza en el resumen
+const abrioSinSeccion = !VISTAS.includes(window.location.hash.replace('#', ''))
+
 const temaInicial = () => {
   const guardado = leer(KEYS.tema)
   if (guardado === 'light' || guardado === 'dark') return guardado
@@ -68,6 +72,8 @@ function App() {
   const [vista, setVista] = useState(vistaDelHash)
   const [theme, setTheme] = useState(temaInicial)
   const [sonido, setSonido] = useState(() => leer(KEYS.sonido) !== 'off')
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const [abrirRegistro, setAbrirRegistro] = useState(false)
 
   const cola = useColaPedidos(fase === 'dentro' ? cafeteriaId : null, { sonido })
 
@@ -146,6 +152,7 @@ function App() {
           const inicial = cafeterias.find((c) => c.id === guardada) ?? cafeterias[0]
           setCafeteriaId(inicial?.id ?? null)
           if (!inicial) setVista('cafeterias')
+          else if (abrioSinSeccion) setVista('resumen')
         }
       })
       .catch((err) => {
@@ -193,6 +200,13 @@ function App() {
     setCafeteriaId(id)
     guardar(KEYS.cafeteria, id)
     if (irA) setVista(irA)
+  }
+
+  const cerrarMenu = useCallback(() => setMenuAbierto(false), [])
+
+  const irARegistrarCafeteria = () => {
+    setAbrirRegistro(true)
+    setVista('cafeterias')
   }
 
   const alRegistrarCafeteria = async (nueva) => {
@@ -244,6 +258,16 @@ function App() {
       )
     }
 
+    if (vistaActual === 'resumen') {
+      return (
+        <Resumen
+          negocio={negocio}
+          onAbrirCafeteria={(id) => seleccionarCafeteria(id, 'pedidos')}
+          onRegistrarCafeteria={irARegistrarCafeteria}
+        />
+      )
+    }
+
     if (vistaActual === 'cafeterias') {
       return (
         <Cafeterias
@@ -251,6 +275,8 @@ function App() {
           cafeteriaId={cafeteriaId}
           onSelectCafeteria={seleccionarCafeteria}
           onRegistrada={alRegistrarCafeteria}
+          abrirRegistro={abrirRegistro}
+          onRegistroAbierto={() => setAbrirRegistro(false)}
         />
       )
     }
@@ -299,19 +325,25 @@ function App() {
 
   return (
     <div className="app-layout">
-      <Topbar
+      <Lateral
         usuario={usuario}
+        negocio={negocio}
         vista={vistaActual}
         onCambiarVista={setVista}
         cafeterias={cafeterias}
         cafeteriaId={cafeteriaId}
-        onSelectCafeteria={(id) => seleccionarCafeteria(id)}
+        onSelectCafeteria={(id) => seleccionarCafeteria(id, VISTAS_JEFE.includes(vistaActual) ? 'pedidos' : null)}
         nuevosPendientes={cola.nuevosPendientes}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
         onLogout={handleLogout}
+        abierta={menuAbierto}
+        onAbrir={() => setMenuAbierto(true)}
+        onCerrar={cerrarMenu}
       />
-      <main className="container-xxl app-body">{renderVista()}</main>
+      <main className="app-body">
+        <div className="app-contenido">{renderVista()}</div>
+      </main>
     </div>
   )
 }

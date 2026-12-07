@@ -239,3 +239,17 @@ export const IconNote = (props) => (
     <path d="M14 20v-5h5" />
   </Icon>
 )
+
+export const IconMenu = (props) => (
+  <Icon {...props}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </Icon>
+)
+
+// Ticket de caja con borde dentado: el resumen del negocio
+export const IconReceipt = (props) => (
+  <Icon {...props}>
+    <path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z" />
+    <path d="M9 8h6M9 12h6M9 16h3" />
+  </Icon>
+)

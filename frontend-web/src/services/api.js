@@ -324,3 +324,28 @@ export const registrarVendedor = async (cafeteriaId, cuenta) => {
   )
   return data.registrarVendedor
 }
+
+// ---------------------------------------------------------------
+// Reportes del negocio (JEFE)
+// ---------------------------------------------------------------
+// Acumulado histórico por cafetería (el backend no filtra por fecha y lo guarda en caché unos minutos)
+export const getResumenNegocio = async () => {
+  const data = await graphqlRequest(
+    `query { resumenNegocio {
+      cafeteriaId nombreCafeteria pedidos entregados cancelados
+      ingresos { monto moneda } ticketPromedio { monto moneda }
+    } }`,
+  )
+  return data.resumenNegocio
+}
+
+// Promedio de minutos de preparación (aceptado → listo) y total (pedido → entregado)
+export const getTiemposCafeteria = async (cafeteriaId) => {
+  const data = await graphqlRequest(
+    `query Tiempos($cafeteriaId: ID!) {
+      tiemposCafeteria(cafeteriaId: $cafeteriaId) { pedidosMedidos promedioPreparacionMin promedioTotalMin }
+    }`,
+    { cafeteriaId },
+  )
+  return data.tiemposCafeteria
+}
