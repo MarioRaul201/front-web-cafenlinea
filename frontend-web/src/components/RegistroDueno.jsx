@@ -103,6 +103,8 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
         nombreCafeteria: limpiar(form.nombreCafeteria) || nombreNegocio,
         ubicacion: limpiar(form.ubicacion),
         ...datosEscuela(form.escuela),
+        // El servidor no crea la cuenta sin esto
+        aceptaTerminos: form.aceptaTerminos,
       })
     } catch (err) {
       if (err.code === 'CORREO_DUPLICADO') marcarCorreoDuplicado()

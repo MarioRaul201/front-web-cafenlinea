@@ -1465,6 +1465,16 @@ textarea.input {
   transform: rotate(-3deg);
 }
 
+/* El alumno eligió la hora: no hay que prepararlo antes de tiempo */
+.sello-programado {
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--st-aceptado-bg);
+  color: var(--st-aceptado-fg);
+  font-size: var(--fs-mini);
+  font-weight: 650;
+}
+
 .pedido-card-top {
   display: flex;
   align-items: center;
