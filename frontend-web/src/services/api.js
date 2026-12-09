@@ -79,6 +79,8 @@ const PEDIDO_BASE = `
 // Versión nueva del backend: nombre del cliente y motivo de cada cambio de estado
 const PEDIDO = `${PEDIDO_BASE} cliente { nombre } historial { estado fecha usuarioId motivo }`
 const PEDIDO_ANTERIOR = `${PEDIDO_BASE} historial { estado fecha usuarioId }`
+// Versión con la agenda de cocina: si el alumno eligió la hora de recogida
+const PEDIDO_PROGRAMADO = `${PEDIDO} programado`
 
 // ---------------------------------------------------------------
 // Compatibilidad con un backend que todavía no tiene los campos nuevos
@@ -100,6 +102,14 @@ const conRespaldo = async (clave, nueva, anterior) => {
   }
   return anterior()
 }
+
+// Pide los pedidos con todo lo que soporte el backend: programado → cliente y motivo → lo básico
+const pedidosConRespaldo = (consulta) =>
+  conRespaldo(
+    'pedido-v3',
+    () => consulta(PEDIDO_PROGRAMADO),
+    () => conRespaldo('pedido-v2', () => consulta(PEDIDO), () => consulta(PEDIDO_ANTERIOR)),
+  )
 
 /** ¿El backend tiene los campos nuevos de pedidos (cliente y motivo)? Mientras no falle, se asume que sí. */
 export const soportaMotivo = () => !sinSoporte.has('pedido-v2')
@@ -177,7 +187,7 @@ export const getColaCafeteria = async (cafeteriaId) => {
     graphqlRequest(`query Cola($cafeteriaId: ID!) { colaCafeteria(cafeteriaId: $cafeteriaId) { ${campos} } }`, {
       cafeteriaId,
     })
-  const data = await conRespaldo('pedido-v2', () => consulta(PEDIDO), () => consulta(PEDIDO_ANTERIOR))
+  const data = await pedidosConRespaldo(consulta)
   return data.colaCafeteria
 }
 
@@ -188,18 +198,18 @@ export const getPedidosCafeteria = async (cafeteriaId) => {
       `query Pedidos($cafeteriaId: ID!) { pedidosPorCafeteria(cafeteriaId: $cafeteriaId) { ${campos} } }`,
       { cafeteriaId },
     )
-  const data = await conRespaldo('pedido-v2', () => consulta(PEDIDO), () => consulta(PEDIDO_ANTERIOR))
+  const data = await pedidosConRespaldo(consulta)
   return data.pedidosPorCafeteria
 }
 
 // motivo (opcional): por qué se cancela o no se recogió; le llega al alumno en el aviso
 export const actualizarEstadoPedido = async (pedidoId, nuevoEstado, codigoRecogida = null, motivo = null) => {
-  const nueva = () =>
+  const nueva = (campos) =>
     graphqlRequest(
       `mutation Estado($pedidoId: ID!, $nuevoEstado: String!, $codigoRecogida: String, $motivo: String) {
         actualizarEstadoPedido(
           pedidoId: $pedidoId, nuevoEstado: $nuevoEstado, codigoRecogida: $codigoRecogida, motivo: $motivo
-        ) { ${PEDIDO} }
+        ) { ${campos} }
       }`,
       { pedidoId, nuevoEstado, codigoRecogida, motivo },
     )
@@ -212,7 +222,11 @@ export const actualizarEstadoPedido = async (pedidoId, nuevoEstado, codigoRecogi
       }`,
       { pedidoId, nuevoEstado, codigoRecogida },
     )
-  const data = await conRespaldo('pedido-v2', nueva, anterior)
+  const data = await conRespaldo(
+    'pedido-v3',
+    () => nueva(PEDIDO_PROGRAMADO),
+    () => conRespaldo('pedido-v2', () => nueva(PEDIDO), anterior),
+  )
   return data.actualizarEstadoPedido
 }
 

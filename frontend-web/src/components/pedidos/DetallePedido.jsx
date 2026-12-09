@@ -36,7 +36,10 @@ export const DetallePedido = ({ pedido, estados, usuarioActualId, onClose, onAct
         </div>
         <div>
           <dt>Recoge a las</dt>
-          <dd>{formatHora(pedido.horaRecogida)}</dd>
+          <dd>
+            {formatHora(pedido.horaRecogida)}
+            {pedido.programado && <span className="texto-muted"> · la eligió el alumno</span>}
+          </dd>
         </div>
         {pedido.posicionEnCola != null && (
           <div>
@@ -137,6 +140,7 @@ DetallePedido.propTypes = {
     notas: PropTypes.string,
     cliente: PropTypes.shape({ nombre: PropTypes.string }),
     horaRecogida: PropTypes.string,
+    programado: PropTypes.bool,
     creadoEn: PropTypes.string,
     posicionEnCola: PropTypes.number,
   }).isRequired,

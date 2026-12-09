@@ -57,6 +57,11 @@ export const TarjetaPedido = ({ pedido, estados, ahora, esNuevo = false, onAbrir
         <div className="pedido-card-top">
           <span className="pedido-folio">{folio(pedido.id)}</span>
           {esNuevo && <span className="sello-nuevo">Nuevo</span>}
+          {pedido.programado && (
+            <span className="sello-programado" title="El alumno eligió esta hora de recogida">
+              Programado
+            </span>
+          )}
           <span className="pedido-hace">{haceCuanto(pedido.creadoEn, ahora)}</span>
         </div>
 
@@ -86,6 +91,7 @@ TarjetaPedido.propTypes = {
     notas: PropTypes.string,
     cliente: PropTypes.shape({ nombre: PropTypes.string }),
     horaRecogida: PropTypes.string,
+    programado: PropTypes.bool,
     creadoEn: PropTypes.string,
   }).isRequired,
   estados: PropTypes.arrayOf(PropTypes.object).isRequired,
