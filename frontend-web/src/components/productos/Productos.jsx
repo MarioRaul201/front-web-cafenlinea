@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import FormProducto from './FormProducto'
-import { IconAlert, IconClock, IconEdit, IconPlus, IconRefresh, IconSearch } from '../Icons'
+import { IconAlert, IconBolt, IconClock, IconEdit, IconPlus, IconRefresh, IconSearch } from '../Icons'
 import { iconForCategory, toneForCategory } from '../categoryIcons'
 import { cambiarDisponibilidad, getMonedas, getProductos, reponerInventario } from '../../services/api'
 import { formatPrice } from '../../utils/formato'
@@ -12,7 +12,7 @@ const FILTROS = [
   { id: 'reponer', label: 'Por reponer' },
 ]
 
-// Fila de un producto: disponibilidad y existencias para todos; editar solo el jefe
+// Fila de un producto: disponibilidad, existencias y editar
 const FilaProducto = ({ producto, puedeEditar, onCambio, onEditar }) => {
   const [ocupado, setOcupado] = useState(null)
   const [error, setError] = useState(null)
@@ -46,9 +46,15 @@ const FilaProducto = ({ producto, puedeEditar, onCambio, onEditar }) => {
         <div className="producto-meta">
           <span>{producto.categoria}</span>
           <span>{formatPrice(producto.precio.monto, producto.precio.moneda)}</span>
-          <span className="con-icono">
-            <IconClock size={13} /> {producto.tiempoPreparacionMin} min
-          </span>
+          {producto.sinPreparacion ? (
+            <span className="con-icono">
+              <IconBolt size={13} /> Listo para entregar
+            </span>
+          ) : (
+            <span className="con-icono">
+              <IconClock size={13} /> {producto.tiempoPreparacionMin} min
+            </span>
+          )}
         </div>
         {error && <p className="texto-error">{error}</p>}
       </div>
@@ -98,7 +104,7 @@ FilaProducto.propTypes = {
   onEditar: PropTypes.func.isRequired,
 }
 
-export const Productos = ({ cafeteriaId, puedeEditar = false }) => {
+export const Productos = ({ cafeteriaId, puedeEditar = true, puedeEditarTiempos = false }) => {
   const [productos, setProductos] = useState([])
   const [monedas, setMonedas] = useState([])
   const [cargando, setCargando] = useState(true)
@@ -274,7 +280,9 @@ export const Productos = ({ cafeteriaId, puedeEditar = false }) => {
           producto={editando}
           cafeteriaId={cafeteriaId}
           categorias={categorias}
+          productos={productos}
           monedas={monedas}
+          puedeEditarTiempos={puedeEditarTiempos}
           onClose={() => setEditando(undefined)}
           onGuardado={alGuardar}
         />
@@ -286,6 +294,7 @@ export const Productos = ({ cafeteriaId, puedeEditar = false }) => {
 Productos.propTypes = {
   cafeteriaId: PropTypes.string.isRequired,
   puedeEditar: PropTypes.bool,
+  puedeEditarTiempos: PropTypes.bool,
 }
 
 export default Productos

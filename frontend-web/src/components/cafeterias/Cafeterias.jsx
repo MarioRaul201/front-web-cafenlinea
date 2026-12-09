@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import Modal from '../Modal'
+import ErrorCampo from '../ErrorCampo'
+import CampoEscuela from '../CampoEscuela'
+import { datosEscuela, escuelaVacia, validarEscuela } from '../../utils/escuela'
 import { IconMapPin, IconPlus, IconStore } from '../Icons'
-import { getEscuelas, registrarCafeteria } from '../../services/api'
-
-const OTRA = '__otra__'
+import { registrarCafeteria } from '../../services/api'
+import { estadoCampo } from '../../utils/validacion'
+import { limpiar } from '../../utils/texto'
 
 const ESTADO_NEGOCIO = {
   APROBADO: { texto: 'Aprobado', clase: 'estado-entregado' },
@@ -12,40 +15,38 @@ const ESTADO_NEGOCIO = {
   RECHAZADO: { texto: 'Rechazado', clase: 'estado-cancelado' },
 }
 
-// Alta de una cafetería del negocio. La escuela se elige del catálogo o se escribe a mano.
+// Alta de una cafetería del negocio. La escuela se busca en el catálogo o se escribe a mano.
 const FormCafeteria = ({ onClose, onRegistrada }) => {
-  const [escuelas, setEscuelas] = useState([])
-  const [form, setForm] = useState({ nombre: '', ubicacion: '', escuelaId: '', nombreEscuela: '', ciudadEscuela: '' })
+  const [form, setForm] = useState({ nombre: '', ubicacion: '', escuela: escuelaVacia })
+  const [errores, setErrores] = useState({})
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState(null)
 
-  useEffect(() => {
-    getEscuelas()
-      .then((lista) => {
-        setEscuelas(lista)
-        setForm((f) => ({ ...f, escuelaId: f.escuelaId || lista[0]?.id || OTRA }))
-      })
-      .catch((err) => setError(`No se pudo cargar el catálogo de escuelas: ${err.message}`))
-  }, [])
+  const set = (campo) => (e) => {
+    const { value } = e.target
+    setForm((f) => ({ ...f, [campo]: value }))
+    setErrores((er) => (er[campo] ? { ...er, [campo]: undefined } : er))
+  }
 
-  const set = (campo) => (e) => setForm((f) => ({ ...f, [campo]: e.target.value }))
-  const esOtra = form.escuelaId === OTRA
+  const cambiarEscuela = (cambio) => {
+    setForm((f) => ({ ...f, escuela: cambio(f.escuela) }))
+    setErrores((er) => (er.escuela || er.ciudad ? { ...er, escuela: undefined, ciudad: undefined } : er))
+  }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (!form.nombre.trim()) return setError('Escribe el nombre de la cafetería.')
-    if (esOtra && (!form.nombreEscuela.trim() || !form.ciudadEscuela.trim())) {
-      return setError('Escribe el nombre y la ciudad de la escuela.')
-    }
-    setGuardando(true)
+    const encontrados = { ...validarEscuela(form.escuela) }
+    if (!limpiar(form.nombre)) encontrados.nombre = 'Escribe el nombre de la cafetería.'
+    setErrores(encontrados)
     setError(null)
+    if (Object.values(encontrados).some(Boolean)) return
+
+    setGuardando(true)
     try {
       const nueva = await registrarCafeteria({
-        nombre: form.nombre.trim(),
-        ubicacion: form.ubicacion.trim(),
-        ...(esOtra
-          ? { nombreEscuela: form.nombreEscuela.trim(), ciudadEscuela: form.ciudadEscuela.trim() }
-          : { escuelaId: form.escuelaId }),
+        nombre: limpiar(form.nombre),
+        ubicacion: limpiar(form.ubicacion),
+        ...datosEscuela(form.escuela),
       })
       onRegistrada(nueva)
     } catch (err) {
@@ -69,42 +70,35 @@ const FormCafeteria = ({ onClose, onRegistrada }) => {
         </>
       }
     >
-      <form id="form-cafeteria" className="form-grid" onSubmit={handleSubmit}>
+      <form id="form-cafeteria" className="form-grid" onSubmit={handleSubmit} noValidate>
+        <p className="nota-requeridos campo-ancho">
+          Puede estar en cualquier escuela. Los campos con <span className="requerido" aria-hidden="true" /> son
+          obligatorios.
+        </p>
+
         <label className="campo campo-ancho">
-          <span className="campo-label">Nombre de la cafetería</span>
-          <input className="input" value={form.nombre} onChange={set('nombre')} required autoFocus placeholder="Ej. Latosos Biblioteca" />
+          <span className="campo-label requerido">Nombre de la cafetería</span>
+          <input
+            className="input"
+            value={form.nombre}
+            onChange={set('nombre')}
+            autoFocus
+            placeholder="Ej. Latosos Biblioteca"
+            {...estadoCampo(errores, 'nombre')}
+          />
+          <ErrorCampo id="error-nombre" mensaje={errores.nombre} />
         </label>
+
+        <CampoEscuela
+          valor={form.escuela}
+          onChange={cambiarEscuela}
+          errores={{ escuela: errores.escuela, ciudad: errores.ciudad }}
+        />
 
         <label className="campo campo-ancho">
           <span className="campo-label">Ubicación en el campus</span>
           <input className="input" value={form.ubicacion} onChange={set('ubicacion')} placeholder="Ej. Edificio B, planta baja" />
         </label>
-
-        <label className="campo campo-ancho">
-          <span className="campo-label">Escuela</span>
-          <select className="input" value={form.escuelaId} onChange={set('escuelaId')}>
-            {escuelas.length === 0 && <option value="">Cargando…</option>}
-            {escuelas.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.nombre} · {e.ciudad}
-              </option>
-            ))}
-            <option value={OTRA}>Otra escuela (no está en la lista)</option>
-          </select>
-        </label>
-
-        {esOtra && (
-          <>
-            <label className="campo">
-              <span className="campo-label">Nombre de la escuela</span>
-              <input className="input" value={form.nombreEscuela} onChange={set('nombreEscuela')} required />
-            </label>
-            <label className="campo">
-              <span className="campo-label">Ciudad</span>
-              <input className="input" value={form.ciudadEscuela} onChange={set('ciudadEscuela')} required />
-            </label>
-          </>
-        )}
 
         {error && (
           <div className="alerta alerta-error campo-ancho" role="alert">
@@ -168,17 +162,6 @@ export const Cafeterias = ({
         </div>
       </div>
 
-      {negocio?.estado === 'EN_REVISION' && (
-        <div className="alerta alerta-info">
-          Tu negocio está en revisión. Puedes preparar el menú, pero los clientes no verán tus cafeterías
-          hasta que la plataforma lo apruebe.
-        </div>
-      )}
-      {negocio?.estado === 'RECHAZADO' && (
-        <div className="alerta alerta-error">
-          Tu negocio fue rechazado{negocio.motivoRechazo ? `: ${negocio.motivoRechazo}` : '.'}
-        </div>
-      )}
       {aviso && (
         <div className="alerta alerta-ok" role="status">
           {aviso}

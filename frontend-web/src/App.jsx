@@ -1,20 +1,57 @@
 import { useCallback, useEffect, useState } from 'react'
 import Login from './components/Login'
 import Lateral from './components/Lateral'
-import Resumen from './components/resumen/Resumen'
+import AvisoNegocio from './components/AvisoNegocio'
+import MiCuenta from './components/MiCuenta'
 import TableroPedidos from './components/pedidos/TableroPedidos'
 import Historial from './components/pedidos/Historial'
 import Productos from './components/productos/Productos'
 import Cafeterias from './components/cafeterias/Cafeterias'
 import Vendedores from './components/vendedores/Vendedores'
+import Resumen from './components/resumen/Resumen'
+import Ventas from './components/resumen/Ventas'
+import Solicitudes from './components/admin/Solicitudes'
+import Escuelas from './components/admin/Escuelas'
+import Monedas from './components/admin/Monedas'
+import Publico from './components/publico/Publico'
+import Inicio from './components/publico/Inicio'
+import Legal from './components/publico/Legal'
+import NoEncontrado from './components/publico/NoEncontrado'
 import useColaPedidos from './hooks/useColaPedidos'
 import * as api from './services/api'
 import './App.css'
 
-const ROLES_PERMITIDOS = ['VENDEDOR', 'JEFE']
-const VISTAS = ['resumen', 'pedidos', 'historial', 'productos', 'cafeterias', 'vendedores']
-// Secciones que solo ve el dueño
-const VISTAS_JEFE = ['resumen', 'cafeterias', 'vendedores']
+// Secciones del panel según el rol (la primera es la de inicio: el dueño empieza en su resumen)
+const VISTAS_POR_ROL = {
+  VENDEDOR: ['pedidos', 'historial', 'productos', 'ventas'],
+  JEFE: ['resumen', 'cafeterias', 'vendedores', 'pedidos', 'historial', 'productos', 'ventas'],
+  ADMIN_PLATAFORMA: ['negocios', 'escuelas', 'monedas'],
+}
+// Secciones de todo el negocio (no dependen de la cafetería elegida)
+const VISTAS_NEGOCIO = ['resumen', 'cafeterias', 'vendedores']
+const ROLES_PERMITIDOS = Object.keys(VISTAS_POR_ROL)
+
+const RUTAS_ACCESO = ['entrar', 'registro', 'recuperar']
+const RUTAS_LEGALES = ['terminos', 'privacidad']
+
+const TITULOS = {
+  inicio: 'Cafe Online · Pide en la cafetería de tu escuela sin hacer fila',
+  entrar: 'Inicia sesión · Cafe Online',
+  registro: 'Registra tu cafetería · Cafe Online',
+  recuperar: 'Recuperar contraseña · Cafe Online',
+  terminos: 'Términos y condiciones · Cafe Online',
+  privacidad: 'Aviso de privacidad · Cafe Online',
+  pedidos: 'Pedidos',
+  historial: 'Historial',
+  productos: 'Productos',
+  resumen: 'Resumen',
+  ventas: 'Ventas',
+  cafeterias: 'Cafeterías',
+  vendedores: 'Vendedores',
+  negocios: 'Negocios',
+  escuelas: 'Escuelas',
+  monedas: 'Monedas',
+}
 
 // Preferencias de este navegador (si no hay almacenamiento, se usan los valores por defecto)
 const KEYS = {
@@ -41,13 +78,17 @@ const guardar = (clave, valor) => {
   }
 }
 
-const vistaDelHash = () => {
-  const vista = window.location.hash.replace('#', '')
-  return VISTAS.includes(vista) ? vista : 'pedidos'
+// La ruta vive en el hash (#inicio, #entrar, #pedidos…) para que sobreviva a un F5
+const rutaDelHash = () => window.location.hash.replace('#', '')
+const irA = (ruta) => {
+  if (rutaDelHash() !== ruta) window.location.hash = ruta
+}
+const reemplazarRuta = (ruta) => {
+  if (rutaDelHash() !== ruta) window.history.replaceState(null, '', `#${ruta}`)
 }
 
-// Si la página se abrió sin sección en la URL, el dueño empieza en el resumen
-const abrioSinSeccion = !VISTAS.includes(window.location.hash.replace('#', ''))
+// Cualquier dirección que no sea la raíz no existe (el sitio es de una sola página)
+const esRutaDesconocida = () => !['/', '/index.html', ''].includes(window.location.pathname)
 
 const temaInicial = () => {
   const guardado = leer(KEYS.tema)
@@ -69,37 +110,52 @@ function App() {
   const [reintento, setReintento] = useState(0)
 
   // Interfaz
-  const [vista, setVista] = useState(vistaDelHash)
+  const [ruta, setRuta] = useState(rutaDelHash)
   const [theme, setTheme] = useState(temaInicial)
   const [sonido, setSonido] = useState(() => leer(KEYS.sonido) !== 'off')
+  const [cuentaAbierta, setCuentaAbierta] = useState(false)
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [abrirRegistro, setAbrirRegistro] = useState(false)
+  const [solicitudesPendientes, setSolicitudesPendientes] = useState(0)
 
-  const cola = useColaPedidos(fase === 'dentro' ? cafeteriaId : null, { sonido })
+  const esAdmin = usuario?.rol === 'ADMIN_PLATAFORMA'
+  const cola = useColaPedidos(fase === 'dentro' && !esAdmin ? cafeteriaId : null, { sonido })
+
+  useEffect(() => {
+    const alCambiar = () => setRuta(rutaDelHash())
+    window.addEventListener('hashchange', alCambiar)
+    return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
 
   const cerrarSesionLocal = useCallback((mensaje = null) => {
     api.setToken(null)
     guardar(KEYS.token, null)
     setUsuario(null)
     setNegocio(null)
+    setEstados([])
     setCafeteriaId(null)
+    setCuentaAbierta(false)
     setAviso(mensaje)
     setFase('fuera')
   }, [])
 
   // Si el backend dice que el token ya no sirve, se regresa al login
   useEffect(() => {
-    api.onSesionExpirada(() => cerrarSesionLocal('Tu sesión expiró. Vuelve a iniciar sesión.'))
+    api.onSesionExpirada(() => {
+      cerrarSesionLocal('Tu sesión expiró. Vuelve a iniciar sesión.')
+      irA('entrar')
+    })
   }, [cerrarSesionLocal])
 
   const entrar = useCallback((token, cuenta) => {
     if (!ROLES_PERMITIDOS.includes(cuenta.rol)) {
       api.logout()
       api.setToken(null)
-      throw new Error('Este panel es solo para vendedores y dueños de cafetería. Los clientes usan la app móvil.')
+      throw new Error('Este panel es para cafeterías y para el equipo de Cafe Online. Los alumnos usan la app móvil.')
     }
     guardar(KEYS.token, token)
     setUsuario(cuenta)
+    setAviso(null)
     setFase('dentro')
   }, [])
 
@@ -120,22 +176,24 @@ function App() {
     entrar(sesion.token, sesion.usuario)
   }
 
-  // Registro de un dueño nuevo: el backend devuelve la sesión ya iniciada
+  // Registro de un dueño nuevo: el backend devuelve la sesión ya iniciada.
+  // Mientras revisan su negocio no hay pedidos, así que empieza por armar su menú.
   const handleRegistro = async (datos) => {
     const { sesion } = await api.registrarMiCafeteria(datos)
     api.setToken(sesion.token)
-    setVista('pedidos')
+    irA('productos')
     entrar(sesion.token, sesion.usuario)
   }
 
   const handleLogout = async () => {
     await api.logout()
     cerrarSesionLocal()
+    irA('entrar')
   }
 
-  // Ya dentro: negocio con sus cafeterías y catálogo de estados
+  // Ya dentro: negocio con sus cafeterías y catálogo de estados (el admin no tiene negocio)
   useEffect(() => {
-    if (fase !== 'dentro' || !usuario) return undefined
+    if (fase !== 'dentro' || !usuario || usuario.rol === 'ADMIN_PLATAFORMA') return undefined
     let cancelado = false
     setErrorCarga(null)
 
@@ -151,8 +209,7 @@ function App() {
           const guardada = leer(KEYS.cafeteria)
           const inicial = cafeterias.find((c) => c.id === guardada) ?? cafeterias[0]
           setCafeteriaId(inicial?.id ?? null)
-          if (!inicial) setVista('cafeterias')
-          else if (abrioSinSeccion) setVista('resumen')
+          if (!inicial) irA('cafeterias')
         }
       })
       .catch((err) => {
@@ -162,7 +219,9 @@ function App() {
     return () => {
       cancelado = true
     }
-  }, [fase, usuario, reintento])
+    // Solo cuando cambia la cuenta, no cuando se edita su nombre o su foto
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fase, usuario?.id, usuario?.rol, reintento])
 
   // Tema claro/oscuro en toda la página
   useEffect(() => {
@@ -174,39 +233,44 @@ function App() {
     guardar(KEYS.sonido, sonido ? 'on' : 'off')
   }, [sonido])
 
-  // La sección activa vive en la URL (#pedidos, #productos…) para que sobreviva a un F5
-  useEffect(() => {
-    if (window.location.hash !== `#${vista}`) window.history.replaceState(null, '', `#${vista}`)
-  }, [vista])
+  // Sección del panel: la de la ruta si el rol la tiene, si no la primera de su rol
+  const vistas = usuario ? VISTAS_POR_ROL[usuario.rol] ?? [] : []
+  const esLegal = RUTAS_LEGALES.includes(ruta)
+  const vista = vistas.includes(ruta) ? ruta : vistas[0]
 
   useEffect(() => {
-    const alCambiar = () => setVista(vistaDelHash())
-    window.addEventListener('hashchange', alCambiar)
-    return () => window.removeEventListener('hashchange', alCambiar)
-  }, [])
+    if (fase === 'dentro' && vista && !esLegal && ruta !== vista) {
+      reemplazarRuta(vista)
+      setRuta(vista)
+    }
+  }, [fase, vista, ruta, esLegal])
 
-  // Pedidos nuevos en el título de la pestaña, para verlos aunque estés en otra
+  // Título de la pestaña; con pedidos nuevos se ven aunque estés en otra pestaña
   useEffect(() => {
     const n = cola.nuevosPendientes
-    document.title =
-      fase !== 'dentro'
-        ? 'Café Express · Panel'
-        : n > 0
-          ? `(${n}) ${n === 1 ? 'Pedido nuevo' : 'Pedidos nuevos'} · Café Express`
-          : 'Pedidos · Café Express'
-  }, [cola.nuevosPendientes, fase])
+    if (fase !== 'dentro') {
+      document.title = TITULOS[ruta] ?? TITULOS.inicio
+    } else if (n > 0) {
+      document.title = `(${n}) ${n === 1 ? 'Pedido nuevo' : 'Pedidos nuevos'} · Cafe Online`
+    } else {
+      document.title = `${TITULOS[esLegal ? ruta : vista] ?? 'Panel'} · Cafe Online`
+    }
+  }, [cola.nuevosPendientes, fase, ruta, vista, esLegal])
 
-  const seleccionarCafeteria = (id, irA = null) => {
+  const toggleTheme = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'))
+
+  const seleccionarCafeteria = (id, ir = null) => {
     setCafeteriaId(id)
     guardar(KEYS.cafeteria, id)
-    if (irA) setVista(irA)
+    if (ir) irA(ir)
   }
 
   const cerrarMenu = useCallback(() => setMenuAbierto(false), [])
 
+  // Desde el resumen: ir a Cafeterías con el formulario de registro abierto
   const irARegistrarCafeteria = () => {
     setAbrirRegistro(true)
-    setVista('cafeterias')
+    irA('cafeterias')
   }
 
   const alRegistrarCafeteria = async (nueva) => {
@@ -227,16 +291,54 @@ function App() {
     )
   }
 
+  // Páginas públicas: portada, acceso y legales
   if (fase === 'fuera' || !usuario) {
-    return <Login onLogin={handleLogin} onRegistrar={handleRegistro} avisoInicial={aviso} />
+    if (esRutaDesconocida()) {
+      return (
+        <Publico theme={theme} onToggleTheme={toggleTheme}>
+          <NoEncontrado />
+        </Publico>
+      )
+    }
+    if (esLegal) {
+      return (
+        <Publico theme={theme} onToggleTheme={toggleTheme}>
+          <Legal documento={ruta} />
+        </Publico>
+      )
+    }
+    // Una sección del panel guardada en favoritos (#pedidos…) lleva a iniciar sesión
+    const esDelPanel = Object.values(VISTAS_POR_ROL).some((lista) => lista.includes(ruta))
+    if (RUTAS_ACCESO.includes(ruta) || esDelPanel) {
+      return (
+        <Login
+          modo={RUTAS_ACCESO.includes(ruta) ? ruta : 'entrar'}
+          onLogin={handleLogin}
+          onRegistrar={handleRegistro}
+          avisoInicial={aviso}
+        />
+      )
+    }
+    return (
+      <Publico theme={theme} onToggleTheme={toggleTheme}>
+        <Inicio />
+      </Publico>
+    )
   }
 
   const esJefe = usuario.rol === 'JEFE'
   const cafeterias = negocio?.cafeterias ?? []
   const cafeteria = cafeterias.find((c) => c.id === cafeteriaId) ?? null
-  const vistaActual = VISTAS_JEFE.includes(vista) && !esJefe ? 'pedidos' : vista
 
   const renderVista = () => {
+    if (esLegal) return <Legal documento={ruta} />
+
+    if (esAdmin) {
+      if (vista === 'escuelas') return <Escuelas />
+      if (vista === 'monedas') return <Monedas />
+      return <Solicitudes onPendientes={setSolicitudesPendientes} />
+    }
+
     if (errorCarga) {
       return (
         <div className="empty-state is-error" role="alert">
@@ -258,7 +360,7 @@ function App() {
       )
     }
 
-    if (vistaActual === 'resumen') {
+    if (vista === 'resumen') {
       return (
         <Resumen
           negocio={negocio}
@@ -268,7 +370,7 @@ function App() {
       )
     }
 
-    if (vistaActual === 'cafeterias') {
+    if (vista === 'cafeterias') {
       return (
         <Cafeterias
           negocio={negocio}
@@ -281,7 +383,7 @@ function App() {
       )
     }
 
-    if (vistaActual === 'vendedores') {
+    if (vista === 'vendedores') {
       return <Vendedores cafeterias={cafeterias} cafeteriaId={cafeteriaId} />
     }
 
@@ -295,7 +397,7 @@ function App() {
               : 'Pide al dueño del negocio que te asigne a una cafetería.'}
           </p>
           {esJefe && (
-            <button type="button" className="boton boton-primario" onClick={() => setVista('cafeterias')}>
+            <button type="button" className="boton boton-primario" onClick={() => irA('cafeterias')}>
               Registrar cafetería
             </button>
           )}
@@ -303,12 +405,16 @@ function App() {
       )
     }
 
-    if (vistaActual === 'historial') {
+    if (vista === 'historial') {
       return <Historial key={cafeteriaId} cafeteriaId={cafeteriaId} estados={estados} usuarioId={usuario.id} />
     }
 
-    if (vistaActual === 'productos') {
-      return <Productos key={cafeteriaId} cafeteriaId={cafeteriaId} puedeEditar={esJefe} />
+    if (vista === 'productos') {
+      return <Productos key={cafeteriaId} cafeteriaId={cafeteriaId} puedeEditarTiempos={esJefe} />
+    }
+
+    if (vista === 'ventas' && cafeteria) {
+      return <Ventas key={cafeteriaId} cafeteria={cafeteria} />
     }
 
     return (
@@ -328,22 +434,41 @@ function App() {
       <Lateral
         usuario={usuario}
         negocio={negocio}
-        vista={vistaActual}
-        onCambiarVista={setVista}
+        vistas={vistas}
+        vista={esLegal ? null : vista}
+        onCambiarVista={irA}
         cafeterias={cafeterias}
         cafeteriaId={cafeteriaId}
-        onSelectCafeteria={(id) => seleccionarCafeteria(id, VISTAS_JEFE.includes(vistaActual) ? 'pedidos' : null)}
-        nuevosPendientes={cola.nuevosPendientes}
+        // Al cambiar de cafetería desde una sección del negocio, se va a sus pedidos
+        onSelectCafeteria={(id) => seleccionarCafeteria(id, VISTAS_NEGOCIO.includes(vista) ? 'pedidos' : null)}
+        insignias={{ pedidos: cola.nuevosPendientes, negocios: solicitudesPendientes }}
         theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+        onToggleTheme={toggleTheme}
+        onAbrirCuenta={() => setCuentaAbierta(true)}
         onLogout={handleLogout}
         abierta={menuAbierto}
         onAbrir={() => setMenuAbierto(true)}
         onCerrar={cerrarMenu}
       />
       <main className="app-body">
-        <div className="app-contenido">{renderVista()}</div>
+        <div className="app-contenido">
+          {esJefe && !esLegal && <AvisoNegocio negocio={negocio} vista={vista} onIr={irA} />}
+          {renderVista()}
+          <footer className="app-footer">
+            <span>© {new Date().getFullYear()} Cafe Online</span>
+            <span>
+              <a href="#terminos">Términos</a> · <a href="#privacidad">Privacidad</a>
+            </span>
+          </footer>
+        </div>
       </main>
+      {cuentaAbierta && (
+        <MiCuenta
+          usuario={usuario}
+          onClose={() => setCuentaAbierta(false)}
+          onActualizado={(cambios) => setUsuario((u) => ({ ...u, ...cambios }))}
+        />
+      )}
     </div>
   )
 }

@@ -1,15 +1,27 @@
-# Café Express · Panel de cafetería
+# Cafe Online · Página y panel web
 
-Café Express permite pedir comida en la cafetería de la escuela **sin hacer fila**: el cliente pide desde la **app móvil** y pasa a recogerlo cuando está listo.
+Cafe Online permite pedir comida en la cafetería de la escuela **sin hacer fila**: el alumno pide desde la **app móvil** (Android) y pasa a recogerlo cuando está listo.
 
-Este repositorio es el **panel web para el personal de la cafetería** (vendedores y dueños). Aquí llegan los pedidos que hacen los clientes desde la app, se preparan, se entregan y se mantiene el menú al día. Los datos (pedidos, productos, cafeterías) vienen de otro programa llamado **backend** (repo `Basededatosavanzadas`). El panel le pide la información y el backend se la manda.
+Este repositorio es la **página web de Cafe Online**:
+
+- Una **portada pública** que explica el servicio, con el registro de cafeterías, preguntas frecuentes, contacto, términos y aviso de privacidad.
+- El **panel de las cafeterías** (dueños y vendedores), donde llegan los pedidos que hacen los alumnos desde la app, se preparan, se entregan y se mantiene el menú al día.
+- El **panel de administración** del equipo de Cafe Online, donde se aprueban o rechazan las cafeterías que se registran.
+
+Los datos (pedidos, productos, cafeterías) vienen de otro programa llamado **backend** (repo `Basededatosavanzadas`). La página le pide la información y el backend se la manda.
 
 - Ver la página publicada: https://front-web-cafenlinea.onrender.com
 - Backend (de donde salen los datos): https://basededatosavanzadas.onrender.com
 
 ## ¿Quién puede entrar?
 
-Solo cuentas de **vendedor** o de **dueño (jefe)** de una cafetería. Los clientes usan la app móvil; si intentan entrar aquí, el panel se los indica.
+| Cuenta | Para qué |
+|---|---|
+| **Dueño** (`JEFE`) | Se registra solo desde la página. Administra sus cafeterías, su menú, sus vendedores y ve sus ventas. |
+| **Vendedor** | Su cuenta la crea el dueño. Atiende los pedidos y el menú de su cafetería. |
+| **Administrador** (`ADMIN_PLATAFORMA`) | El equipo de Cafe Online. Revisa las solicitudes de las cafeterías, las escuelas y las monedas. |
+
+Los alumnos usan la app móvil; si intentan entrar aquí, la página se los indica.
 
 Cuentas de prueba (contraseña `demo123`):
 
@@ -17,23 +29,45 @@ Cuentas de prueba (contraseña `demo123`):
 |---|---|
 | Dueño | `jefe@ulsa.mx` |
 | Vendedor | `vendedor@ulsa.mx` |
+| Administrador | `admin@cafeenlinea.mx` |
 
-> Ojo: estas cuentas usan la base de datos real del equipo. Lo que cambies (estados de pedidos, productos, cafeterías) también lo ve la app móvil.
+> Ojo: estas cuentas usan la base de datos real del equipo. Lo que cambies (estados de pedidos, productos, cafeterías, solicitudes) también lo ve la app móvil.
 
 ## Lo que ya funciona
 
+### Página pública
+
+- **Portada**: cómo funciona para los alumnos, qué ofrece a las cafeterías, preguntas frecuentes y contacto (correo y WhatsApp).
+- **Registro de cafeterías** en dos pasos: datos del negocio y de la cuenta, y luego el **código de 6 dígitos** que llega al correo. La escuela se busca con sugerencias; si no existe, se agrega con su ciudad. El negocio queda **en revisión** hasta que el administrador lo aprueba.
+- **Iniciar sesión** y **recuperar la contraseña** con un código por correo.
+- **Términos y condiciones**, **aviso de privacidad** y página de "no encontrado".
+
+### Panel de la cafetería
+
 | Sección | Vendedor | Dueño |
 |---|---|---|
-| **Pedidos**: tablero Nuevos → Aceptados → En preparación → Listos, con lo que compró el cliente, sus notas, la hora de recogida y el aviso de pedidos nuevos (sonido y título de la pestaña) | ✅ | ✅ |
-| **Entregar** un pedido con el código de recogida del cliente y **cancelar** con confirmación | ✅ | ✅ |
+| **Pedidos**: tablero Nuevos → Aceptados → En preparación → Listos, con lo que compró el alumno, sus notas, la hora de recogida y el aviso de pedidos nuevos (sonido y título de la pestaña) | ✅ | ✅ |
+| **Entregar** un pedido con el código de recogida del alumno y **cancelar** con confirmación | ✅ | ✅ |
 | **Historial**: pedidos por periodo y estado, ventas entregadas y la bitácora de cada pedido | ✅ | ✅ |
-| **Productos**: marcar agotado / a la venta y reponer existencias | ✅ | ✅ |
-| **Productos**: crear y editar platillos (precio, categoría, imagen…) | — | ✅ |
+| **Productos**: crear y editar platillos, marcar agotado, reponer existencias, productos **listos para entregar** y **extras** (ej. leche de almendra solo en Café) | ✅ | ✅ |
+| **Productos**: cambiar los tiempos de preparación | — | ✅ |
+| **Ventas** de la cafetería: ventas, pedidos, ticket promedio, tiempos, pedidos por hora o por día y lo más vendido (hoy, ayer, 7 o 30 días) | ✅ | ✅ |
+| **Resumen** del negocio: corte acumulado de todas sus cafeterías | — | ✅ |
 | **Cafeterías**: registrar cafeterías nuevas y cambiar entre ellas | — | ✅ |
+| **Vendedores**: dar de alta vendedores (con el código que le llega al vendedor a su correo) | — | ✅ |
+| **Mi cuenta**: foto, nombre y cambiar contraseña | ✅ | ✅ |
+
+Mientras el negocio está en revisión (o si lo rechazan), el dueño ve un aviso arriba de todas las secciones.
+
+### Panel de administración
+
+- **Negocios**: solicitudes en revisión, aprobadas y rechazadas, con su dueño y sus cafeterías. Se pueden **aprobar**, **rechazar con motivo** (el dueño lo ve) y **dar de baja**.
+- **Escuelas**: suspender o reactivar una escuela.
+- **Monedas**: ver y agregar las monedas de los precios.
 
 Además: modo claro y oscuro, funciona en el celular y recuerda la sesión y la última cafetería elegida.
 
-Las existencias **bajan solas** cuando un cliente hace un pedido y **se regresan** si el pedido se cancela.
+Las existencias **bajan solas** cuando un alumno hace un pedido y **se regresan** si el pedido se cancela.
 
 ## ¿Con qué está hecho?
 
@@ -89,19 +123,28 @@ Así la página sabe a dónde pedir los datos. Si algún día el backend cambia 
 ## Cosas a tomar en cuenta
 
 - El backend no avisa al instante cuando llega un pedido, así que el panel **pregunta cada 10 segundos** si hay pedidos nuevos.
-- El pedido no trae el nombre del cliente, solo su identificador; el panel muestra los últimos caracteres.
+- El pedido no trae el nombre del alumno, solo su identificador; el panel muestra los últimos caracteres.
+- La página es de una sola pantalla: la sección va en la dirección después del `#` (`#inicio`, `#entrar`, `#registro`, `#pedidos`, `#resumen`…), así sobrevive a un F5.
+- **Ventas** se calcula en el navegador con los pedidos de la cafetería, por eso también la ve el vendedor. El **Resumen** del negocio sale del reporte del backend (acumulado) y solo lo ve el dueño.
+- Si el servidor no tiene configurado el envío de correos, el registro se hace sin código (el backend lo permite en ese caso).
+- El correo y el WhatsApp de soporte están en `src/utils/empresa.js`.
 
 ## ¿Dónde está cada cosa?
 
 ```
 src/
-├── App.jsx            → el archivo principal: sesión, cafetería elegida y secciones
+├── App.jsx            → el archivo principal: sesión, rutas (#…), secciones según el rol
 ├── services/api.js    → el código que le pide y le manda datos al backend
 ├── hooks/             → useColaPedidos: revisa la cola cada 10 s y detecta pedidos nuevos
 ├── components/
-│   ├── Login, Topbar, Modal, Icons
+│   ├── publico/       → portada, marco de las páginas públicas, términos, privacidad y 404
+│   ├── Login, RegistroDueno, RecuperarPassword, CodigoCorreo → acceso y registro
+│   ├── Lateral, MiCuenta, AvisoNegocio, Modal, Icons, CampoEscuela, CampoPassword
 │   ├── pedidos/       → tablero, tarjeta y detalle de pedido, botones de estado, historial
 │   ├── productos/     → lista de productos y formulario para crear/editar
-│   └── cafeterias/    → lista de cafeterías y registro de una nueva
-└── utils/             → ayudas pequeñas: precios ($45.00), horas y nombres de estados
+│   ├── resumen/       → resumen del negocio (dueño) y ventas de la cafetería con su gráfica
+│   ├── cafeterias/    → lista de cafeterías y registro de una nueva
+│   ├── vendedores/    → vendedores del dueño y alta de uno nuevo
+│   └── admin/         → negocios, escuelas y monedas (administrador)
+└── utils/             → ayudas: precios ($45.00), horas, estados, validaciones, cálculos del resumen y datos de la empresa
 ```

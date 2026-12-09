@@ -2,42 +2,66 @@ import { useEffect } from 'react'
 import PropTypes from 'prop-types'
 import {
   IconBox,
+  IconChart,
   IconClipboard,
   IconCoffee,
+  IconCoin,
   IconHistory,
   IconLogout,
   IconMenu,
   IconMoon,
   IconPlus,
   IconReceipt,
+  IconSchool,
   IconStore,
   IconSun,
   IconUser,
   IconX,
 } from './Icons'
+import { ETIQUETA_ROL } from '../utils/empresa'
 
-const ETIQUETA_ROL = { JEFE: 'Dueño', VENDEDOR: 'Vendedor' }
+// Todas las secciones posibles; cada rol muestra las suyas (VISTAS_POR_ROL en App)
+const SECCIONES = {
+  resumen: ['Resumen', IconReceipt],
+  cafeterias: ['Cafeterías', IconStore],
+  vendedores: ['Vendedores', IconUser],
+  pedidos: ['Pedidos', IconClipboard],
+  historial: ['Historial', IconHistory],
+  productos: ['Productos', IconBox],
+  ventas: ['Ventas', IconChart],
+  negocios: ['Negocios', IconStore],
+  escuelas: ['Escuelas', IconSchool],
+  monedas: ['Monedas', IconCoin],
+}
+const DEL_NEGOCIO = ['resumen', 'cafeterias', 'vendedores']
+const DE_LA_CAFETERIA = ['pedidos', 'historial', 'productos', 'ventas']
+const DE_LA_PLATAFORMA = ['negocios', 'escuelas', 'monedas']
 
 // Barra lateral del panel. Dos niveles: lo del negocio (solo el dueño)
-// y lo de la cafetería elegida (pedidos, historial y productos).
+// y lo de la cafetería elegida (pedidos, historial, productos y ventas).
+// El administrador ve las secciones de la plataforma.
 // En pantallas angostas se vuelve una barra superior con un menú desplegable.
 export const Lateral = ({
   usuario,
   negocio = null,
-  vista,
+  vistas = [],
+  vista = null,
   onCambiarVista,
   cafeterias = [],
   cafeteriaId = null,
   onSelectCafeteria = () => {},
-  nuevosPendientes = 0,
+  insignias = {},
   theme = 'light',
   onToggleTheme = () => {},
   onLogout = () => {},
+  onAbrirCuenta = () => {},
   abierta = false,
   onAbrir = () => {},
   onCerrar = () => {},
 }) => {
   const esJefe = usuario.rol === 'JEFE'
+  const esAdmin = usuario.rol === 'ADMIN_PLATAFORMA'
+  const nuevosPendientes = insignias.pedidos ?? 0
   const cafeteriaActual = cafeterias.find((c) => c.id === cafeteriaId) ?? null
 
   // Esc cierra el menú en celular
@@ -53,6 +77,9 @@ export const Lateral = ({
     onCerrar()
   }
 
+  // Enlaces de un grupo, solo los que tiene el rol
+  const enlaces = (ids) => ids.filter((id) => vistas.includes(id)).map((id) => enlace(id, ...SECCIONES[id], insignias[id] ?? 0))
+
   const enlace = (id, label, Icon, badge = 0) => (
     <li key={id}>
       <button
@@ -64,7 +91,7 @@ export const Lateral = ({
         <Icon size={18} />
         <span>{label}</span>
         {badge > 0 && (
-          <span className="lateral-badge" aria-label={`${badge} nuevos`}>
+          <span className="lateral-badge" aria-label={`${badge} ${id === 'negocios' ? 'por revisar' : 'nuevos'}`}>
             {badge}
           </span>
         )}
@@ -80,7 +107,7 @@ export const Lateral = ({
           <IconMenu size={20} />
         </button>
         <span className="barra-movil-titulo">
-          <strong>{cafeteriaActual?.nombre ?? 'Café Express'}</strong>
+          <strong>{cafeteriaActual?.nombre ?? (esAdmin ? 'Administración' : 'Cafe Online')}</strong>
           {cafeteriaActual?.escuela?.nombre && <small>{cafeteriaActual.escuela.nombre}</small>}
         </span>
         {nuevosPendientes > 0 && (
@@ -98,8 +125,8 @@ export const Lateral = ({
             <IconCoffee size={20} />
           </span>
           <span className="lateral-marca-texto">
-            <strong>Café Express</strong>
-            <small>{negocio?.nombre ?? 'Panel de cafetería'}</small>
+            <strong>Cafe Online</strong>
+            <small>{esAdmin ? 'Administración' : (negocio?.nombre ?? 'Panel de cafetería')}</small>
           </span>
           <button type="button" className="icon-btn icon-btn-lateral lateral-cerrar" onClick={onCerrar} aria-label="Cerrar menú">
             <IconX size={18} />
@@ -107,17 +134,21 @@ export const Lateral = ({
         </div>
 
         <nav className="lateral-nav">
-          {esJefe && (
+          {esAdmin && (
             <div className="lateral-grupo">
-              <h2 className="lateral-titulo">Mi negocio</h2>
-              <ul>
-                {enlace('resumen', 'Resumen', IconReceipt)}
-                {enlace('cafeterias', 'Cafeterías', IconStore)}
-                {enlace('vendedores', 'Vendedores', IconUser)}
-              </ul>
+              <h2 className="lateral-titulo">Plataforma</h2>
+              <ul>{enlaces(DE_LA_PLATAFORMA)}</ul>
             </div>
           )}
 
+          {esJefe && (
+            <div className="lateral-grupo">
+              <h2 className="lateral-titulo">Mi negocio</h2>
+              <ul>{enlaces(DEL_NEGOCIO)}</ul>
+            </div>
+          )}
+
+          {!esAdmin && (
           <div className="lateral-grupo">
             <h2 className="lateral-titulo">{esJefe ? 'Atendiendo' : 'Tu cafetería'}</h2>
 
@@ -157,18 +188,22 @@ export const Lateral = ({
               )
             )}
 
-            {cafeteriaActual && (
-              <ul>
-                {enlace('pedidos', 'Pedidos', IconClipboard, nuevosPendientes)}
-                {enlace('historial', 'Historial', IconHistory)}
-                {enlace('productos', 'Productos', IconBox)}
-              </ul>
-            )}
+            {cafeteriaActual && <ul>{enlaces(DE_LA_CAFETERIA)}</ul>}
           </div>
+          )}
         </nav>
 
         <div className="lateral-pie">
-          <div className="lateral-usuario" title={usuario.correo}>
+          <button
+            type="button"
+            className="lateral-usuario"
+            title={`${usuario.correo} · Mi cuenta`}
+            aria-label={`Mi cuenta: ${usuario.nombre}`}
+            onClick={() => {
+              onAbrirCuenta()
+              onCerrar()
+            }}
+          >
             <span className="user-avatar">
               {usuario.fotoPerfilUrl ? <img src={usuario.fotoPerfilUrl} alt="" /> : usuario.nombre.charAt(0).toUpperCase()}
             </span>
@@ -176,7 +211,7 @@ export const Lateral = ({
               <strong>{usuario.nombre}</strong>
               <small>{ETIQUETA_ROL[usuario.rol] ?? usuario.rol}</small>
             </span>
-          </div>
+          </button>
           <button
             type="button"
             className="icon-btn icon-btn-lateral"
@@ -203,15 +238,17 @@ Lateral.propTypes = {
     fotoPerfilUrl: PropTypes.string,
   }).isRequired,
   negocio: PropTypes.shape({ nombre: PropTypes.string }),
-  vista: PropTypes.string.isRequired,
+  vistas: PropTypes.arrayOf(PropTypes.string),
+  vista: PropTypes.string,
   onCambiarVista: PropTypes.func.isRequired,
   cafeterias: PropTypes.arrayOf(PropTypes.object),
   cafeteriaId: PropTypes.string,
   onSelectCafeteria: PropTypes.func,
-  nuevosPendientes: PropTypes.number,
+  insignias: PropTypes.objectOf(PropTypes.number),
   theme: PropTypes.oneOf(['light', 'dark']),
   onToggleTheme: PropTypes.func,
   onLogout: PropTypes.func,
+  onAbrirCuenta: PropTypes.func,
   abierta: PropTypes.bool,
   onAbrir: PropTypes.func,
   onCerrar: PropTypes.func,
