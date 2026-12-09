@@ -1070,6 +1070,12 @@ textarea.input {
   color: var(--text-muted);
 }
 
+/* Texto corrido con enlaces (p. ej. aceptar términos) */
+.check .check-texto,
+.check .check-texto span {
+  display: inline;
+}
+
 /* =========================================================
    Vistas: encabezado, filtros, tarjetas
    ========================================================= */
