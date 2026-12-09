@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
-import { IconClipboard, IconCoffee, IconBox, IconStore } from './Icons'
+import { IconArrowLeft, IconBox, IconChart, IconClipboard, IconCoffee, IconStore } from './Icons'
 import RegistroDueno from './RegistroDueno'
+import RecuperarPassword from './RecuperarPassword'
 import CampoPassword from './CampoPassword'
 
 // Cómo funciona el registro de un dueño, para el panel lateral
@@ -11,25 +12,35 @@ const PASOS_REGISTRO = [
   { titulo: 'Empieza a vender', texto: 'Cuando la aprobemos, los alumnos la verán en la app y podrán pedir.' },
 ]
 
-export const Login = ({ onLogin, onRegistrar, avisoInicial = null }) => {
-  // 'entrar' muestra el inicio de sesión; 'registro', el alta de un dueño nuevo
-  const [modo, setModo] = useState('entrar')
+const ir = (ruta) => {
+  window.location.hash = ruta
+}
+
+/**
+ * Pantallas de acceso con el panel lateral de la marca.
+ * modo: 'entrar' (inicio de sesión), 'registro' (alta de un dueño) o 'recuperar' (contraseña).
+ */
+export const Login = ({ modo = 'entrar', onLogin, onRegistrar, avisoInicial = null }) => {
   const [correo, setCorreo] = useState('')
   const [password, setPassword] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState(null)
+  const [aviso, setAviso] = useState(avisoInicial)
 
-  // Al cambiar entre entrar y registrarse se empieza desde arriba de la página
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [modo])
 
-  // Al volver del registro (por ejemplo, si el correo ya tenía cuenta) se trae el correo
-  const volverAEntrar = (correoRegistro) => {
-    if (correoRegistro) setCorreo(correoRegistro)
+  useEffect(() => {
+    setAviso(avisoInicial)
+  }, [avisoInicial])
+
+  // Al volver del registro o de recuperar la contraseña se trae el correo escrito
+  const volverAEntrar = (correoEscrito) => {
+    if (correoEscrito) setCorreo(correoEscrito)
     setPassword('')
     setError(null)
-    setModo('entrar')
+    ir('entrar')
   }
 
   const handleSubmit = async (event) => {
@@ -47,12 +58,12 @@ export const Login = ({ onLogin, onRegistrar, avisoInicial = null }) => {
   return (
     <div className="login-page">
       <section className="login-aside" aria-hidden="true">
-        <div className="brand brand-light">
+        <a href="#inicio" className="brand brand-light" tabIndex={-1}>
           <span className="brand-mark">
             <IconCoffee size={22} />
           </span>
           <span className="brand-name">Cafe Online</span>
-        </div>
+        </a>
         {modo === 'registro' ? (
           <div>
             <h1 className="login-aside-title">Vende en tu escuela sin filas</h1>
@@ -76,8 +87,8 @@ export const Login = ({ onLogin, onRegistrar, avisoInicial = null }) => {
           <div>
             <h1 className="login-aside-title">Panel de la cafetería</h1>
             <p className="login-aside-text">
-              Recibe los pedidos que tus clientes hacen desde la app, prepáralos a tiempo y mantén tu
-              menú al día.
+              Recibe los pedidos que los alumnos hacen desde la app, prepáralos a tiempo y mantén tu menú
+              al día.
             </p>
             <ul className="login-features">
               <li>
@@ -87,17 +98,32 @@ export const Login = ({ onLogin, onRegistrar, avisoInicial = null }) => {
                 <IconBox size={18} /> Menú, existencias y platillos agotados
               </li>
               <li>
+                <IconChart size={18} /> Ventas, hora pico y lo más vendido
+              </li>
+              <li>
                 <IconStore size={18} /> Todas las cafeterías de tu negocio
               </li>
             </ul>
           </div>
         )}
-        <p className="login-aside-foot">Para vendedores y dueños de cafetería</p>
+        <p className="login-aside-foot">Para dueños y vendedores de cafetería</p>
       </section>
 
       <main className="login-main">
+        <a href="#inicio" className="login-volver con-icono">
+          <IconArrowLeft size={16} /> Volver al inicio
+        </a>
         {modo === 'registro' ? (
           <RegistroDueno onRegistrar={onRegistrar} onVolver={volverAEntrar} />
+        ) : modo === 'recuperar' ? (
+          <RecuperarPassword
+            correoInicial={correo}
+            onVolver={volverAEntrar}
+            onListo={(correoListo) => {
+              setAviso('Listo. Inicia sesión con tu contraseña nueva.')
+              volverAEntrar(correoListo)
+            }}
+          />
         ) : (
           <form className="login-card" onSubmit={handleSubmit}>
             <div className="brand login-brand-mobile">
@@ -109,7 +135,11 @@ export const Login = ({ onLogin, onRegistrar, avisoInicial = null }) => {
             <h2 className="login-title">Inicia sesión</h2>
             <p className="login-sub">Entra con tu cuenta de dueño, o con la de vendedor que te creó el dueño.</p>
 
-            {avisoInicial && !error && <div className="alerta alerta-info">{avisoInicial}</div>}
+            {aviso && !error && (
+              <div className="alerta alerta-info" role="status">
+                {aviso}
+              </div>
+            )}
             {error && (
               <div className="alerta alerta-error" role="alert">
                 {error}
@@ -131,7 +161,12 @@ export const Login = ({ onLogin, onRegistrar, avisoInicial = null }) => {
             </label>
 
             <label className="campo">
-              <span className="campo-label requerido">Contraseña</span>
+              <span className="campo-label-fila">
+                <span className="campo-label requerido">Contraseña</span>
+                <a href="#recuperar" className="enlace-suave campo-link">
+                  ¿La olvidaste?
+                </a>
+              </span>
               <CampoPassword
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -147,9 +182,9 @@ export const Login = ({ onLogin, onRegistrar, avisoInicial = null }) => {
             </button>
             <p className="login-cambio">
               ¿Tienes una cafetería y aún no tienes cuenta?{' '}
-              <button type="button" className="boton boton-texto" onClick={() => setModo('registro')}>
+              <a href="#registro" className="boton boton-texto">
                 Regístrala
-              </button>
+              </a>
             </p>
           </form>
         )}
@@ -159,6 +194,7 @@ export const Login = ({ onLogin, onRegistrar, avisoInicial = null }) => {
 }
 
 Login.propTypes = {
+  modo: PropTypes.oneOf(['entrar', 'registro', 'recuperar']),
   onLogin: PropTypes.func.isRequired,
   onRegistrar: PropTypes.func.isRequired,
   avisoInicial: PropTypes.string,

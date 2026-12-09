@@ -1,44 +1,51 @@
 import PropTypes from 'prop-types'
 import {
   IconBox,
+  IconChart,
   IconClipboard,
   IconCoffee,
+  IconCoin,
   IconHistory,
   IconLogout,
   IconMapPin,
   IconMoon,
+  IconSchool,
   IconStore,
   IconSun,
   IconUser,
 } from './Icons'
+import { ETIQUETA_ROL } from '../utils/empresa'
 
-const ETIQUETA_ROL = { JEFE: 'Dueño', VENDEDOR: 'Vendedor' }
+// Todas las secciones posibles; cada rol muestra las suyas (ver VISTAS_POR_ROL en App)
+const SECCIONES = {
+  pedidos: { label: 'Pedidos', Icon: IconClipboard },
+  historial: { label: 'Historial', Icon: IconHistory },
+  productos: { label: 'Productos', Icon: IconBox },
+  resumen: { label: 'Resumen', Icon: IconChart },
+  cafeterias: { label: 'Cafeterías', Icon: IconStore },
+  vendedores: { label: 'Vendedores', Icon: IconUser },
+  negocios: { label: 'Negocios', Icon: IconStore },
+  escuelas: { label: 'Escuelas', Icon: IconSchool },
+  monedas: { label: 'Monedas', Icon: IconCoin },
+}
 
 export const Topbar = ({
   usuario,
-  vista,
+  vistas: idsVistas,
+  vista = null,
   onCambiarVista,
   cafeterias = [],
   cafeteriaId = null,
   onSelectCafeteria = () => {},
-  nuevosPendientes = 0,
+  insignias = {},
   theme = 'light',
   onToggleTheme = () => {},
+  onAbrirCuenta = () => {},
   onLogout = () => {},
 }) => {
   const esJefe = usuario.rol === 'JEFE'
-
-  const vistas = [
-    { id: 'pedidos', label: 'Pedidos', Icon: IconClipboard, badge: nuevosPendientes },
-    { id: 'historial', label: 'Historial', Icon: IconHistory },
-    { id: 'productos', label: 'Productos', Icon: IconBox },
-    ...(esJefe
-      ? [
-          { id: 'cafeterias', label: 'Cafeterías', Icon: IconStore },
-          { id: 'vendedores', label: 'Vendedores', Icon: IconUser },
-        ]
-      : []),
-  ]
+  const esAdmin = usuario.rol === 'ADMIN_PLATAFORMA'
+  const vistas = idsVistas.map((id) => ({ id, ...SECCIONES[id], badge: insignias[id] ?? 0 }))
 
   // Cafeterías agrupadas por escuela para el selector del jefe
   const porEscuela = cafeterias.reduce((grupos, cafe) => {
@@ -52,13 +59,21 @@ export const Topbar = ({
   return (
     <header className="topbar sticky-top">
       <div className="container-xxl topbar-inner">
-        <a href="#" className="brand" aria-label="Cafe Online, panel" onClick={(e) => { e.preventDefault(); onCambiarVista('pedidos') }}>
+        <a
+          href={`#${idsVistas[0]}`}
+          className="brand"
+          aria-label="Cafe Online, panel"
+          onClick={(e) => {
+            e.preventDefault()
+            onCambiarVista(idsVistas[0])
+          }}
+        >
           <span className="brand-mark">
             <IconCoffee size={22} />
           </span>
           <span className="brand-text">
             <span className="brand-name">Cafe Online</span>
-            <span className="brand-tag">Panel de cafetería</span>
+            <span className="brand-tag">{esAdmin ? 'Administración' : 'Panel de cafetería'}</span>
           </span>
         </a>
 
@@ -108,7 +123,13 @@ export const Topbar = ({
             {theme === 'light' ? <IconMoon size={19} /> : <IconSun size={19} />}
           </button>
 
-          <div className="user-chip" title={usuario.correo}>
+          <button
+            type="button"
+            className="user-chip"
+            title={`${usuario.correo} · Mi cuenta`}
+            onClick={onAbrirCuenta}
+            aria-label={`Mi cuenta: ${usuario.nombre}`}
+          >
             <span className="user-avatar">
               {usuario.fotoPerfilUrl ? (
                 <img src={usuario.fotoPerfilUrl} alt="" />
@@ -120,7 +141,7 @@ export const Topbar = ({
               <strong>{usuario.nombre}</strong>
               <small>{ETIQUETA_ROL[usuario.rol] ?? usuario.rol}</small>
             </span>
-          </div>
+          </button>
 
           <button type="button" className="icon-btn" onClick={onLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
             <IconLogout size={19} />
@@ -154,14 +175,16 @@ Topbar.propTypes = {
     rol: PropTypes.string.isRequired,
     fotoPerfilUrl: PropTypes.string,
   }).isRequired,
-  vista: PropTypes.string.isRequired,
+  vistas: PropTypes.arrayOf(PropTypes.string).isRequired,
+  vista: PropTypes.string,
   onCambiarVista: PropTypes.func.isRequired,
   cafeterias: PropTypes.arrayOf(PropTypes.object),
   cafeteriaId: PropTypes.string,
   onSelectCafeteria: PropTypes.func,
-  nuevosPendientes: PropTypes.number,
+  insignias: PropTypes.objectOf(PropTypes.number),
   theme: PropTypes.oneOf(['light', 'dark']),
   onToggleTheme: PropTypes.func,
+  onAbrirCuenta: PropTypes.func,
   onLogout: PropTypes.func,
 }
 
