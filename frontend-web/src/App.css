@@ -1,64 +1,66 @@
 /* =========================================================
    Tokens de diseño — dirección "Comanda"
    El panel es la barra de una cafetería: los pedidos son comandas
-   de papel, lo nuevo se marca con marcatexto y las acciones van en
-   color café espresso. Una sola familia tipográfica (Archivo):
+   de papel. Colores iguales a la app de Android ("petróleo y
+   mandarina"): acciones en azul petróleo, fondo papel, texto tinta
+   y mandarina de acento. Una sola familia tipográfica (Archivo):
    ancha para títulos y números grandes, normal para el texto.
    ========================================================= */
 :root,
 [data-bs-theme='light'] {
-  --bg: #ebedea;
+  --bg: #f7f5f0;
   --surface: #ffffff;
-  --surface-2: #f3f4f1;
-  --papel: #fffefa;
-  --border: #dcdfd9;
-  --border-strong: #bcc2b9;
-  --text: #1a1c19;
-  --text-muted: #565d54;
+  --surface-2: #f2f1ec;
+  --papel: #ffffff;
+  --border: #dde1df;
+  --border-strong: #bfc6c7;
+  --text: #14232b;
+  --text-muted: #56656c;
 
-  /* Café espresso: acciones principales y la barra lateral */
-  --primary: #4a2c1d;
-  --primary-hover: #36200f;
-  --primary-soft: #f1e8e1;
+  /* Petróleo: acciones principales y la barra lateral (como la app) */
+  --primary: #0e5e6f;
+  --primary-hover: #0a4a58;
+  --primary-soft: #cfe8ec;
   --on-primary: #ffffff;
-  /* Marcatexto: lo que pide atención (pedidos nuevos) */
-  --accent: #ffd43b;
-  --accent-soft: #fff3bf;
-  --on-accent: #1a1c19;
+  /* Mandarina: el acento de la app (lo que pide atención) */
+  --accent: #c2571a;
+  --accent-soft: #ffe2cf;
+  --on-accent: #ffffff;
 
-  --danger: #b42318;
+  --danger: #ba1a1a;
   --on-danger: #ffffff;
-  --danger-hover: #912018;
-  --danger-soft: #fdecea;
+  --danger-hover: #93000a;
+  --danger-soft: #ffdad6;
 
-  --lateral-bg: #2b1a12;
-  --lateral-texto: #f4ede7;
-  --lateral-muted: #bba99c;
+  --lateral-bg: #062c35;
+  --lateral-texto: #e3ecee;
+  --lateral-muted: #a9bbc1;
   --lateral-hover: rgba(255, 255, 255, 0.07);
   --lateral-activo: rgba(255, 255, 255, 0.12);
   --lateral-borde: rgba(255, 255, 255, 0.1);
 
-  --hero-from: #2b1a12;
-  --hero-to: #4a2c1d;
-  --on-hero: #f4ede7;
+  --hero-from: #062c35;
+  --hero-to: #0e5e6f;
+  --on-hero: #e3ecee;
 
-  /* Un color por estado del pedido: marcatexto, tinta azul, fogón y listo */
-  --st-pendiente-bg: #fff3bf;
-  --st-pendiente-fg: #6b5000;
-  --st-pendiente-linea: #f2c200;
-  --st-aceptado-bg: #e4ebfb;
-  --st-aceptado-fg: #2346a8;
-  --st-aceptado-linea: #3b63d6;
-  --st-preparacion-bg: #fde8d4;
-  --st-preparacion-fg: #9c4307;
-  --st-preparacion-linea: #e2741d;
-  --st-listo-bg: #dcf1e4;
-  --st-listo-fg: #176b3c;
-  --st-listo-linea: #23955a;
-  --st-entregado-bg: #eceeea;
-  --st-entregado-fg: #4b5249;
-  --st-cancelado-bg: #fdecea;
-  --st-cancelado-fg: #a32a20;
+  /* Un color por estado del pedido, los mismos de la app:
+     nuevo ámbar, aceptado petróleo, preparando mandarina, listo verde */
+  --st-pendiente-bg: #ffe8c2;
+  --st-pendiente-fg: #14232b;
+  --st-pendiente-linea: #9a5b00;
+  --st-aceptado-bg: #cfe8ec;
+  --st-aceptado-fg: #062c35;
+  --st-aceptado-linea: #0e5e6f;
+  --st-preparacion-bg: #c2571a;
+  --st-preparacion-fg: #ffffff;
+  --st-preparacion-linea: #c2571a;
+  --st-listo-bg: #2e7d32;
+  --st-listo-fg: #ffffff;
+  --st-listo-linea: #2e7d32;
+  --st-entregado-bg: #dcefdf;
+  --st-entregado-fg: #0d3b12;
+  --st-cancelado-bg: #ffdad6;
+  --st-cancelado-fg: #93000a;
 
   --tone-0-bg: #f3e6dc;
   --tone-0-fg: #7c4322;
@@ -69,15 +71,15 @@
   --tone-3-bg: #f1ead2;
   --tone-3-fg: #7a5e17;
 
-  --skeleton: #e6e8e4;
-  --skeleton-shine: #f3f4f1;
-  --overlay: rgba(26, 18, 12, 0.5);
+  --skeleton: #ecefec;
+  --skeleton-shine: #f7f5f0;
+  --overlay: rgba(6, 20, 26, 0.5);
 
-  --shadow-sm: 0 1px 0 rgba(26, 28, 25, 0.06);
-  --shadow-md: 0 1px 0 rgba(26, 28, 25, 0.05), 0 6px 18px rgba(26, 28, 25, 0.07);
-  --shadow-lg: 0 18px 50px rgba(26, 18, 12, 0.22);
-  --sombra-papel: 0 1px 0 rgba(26, 28, 25, 0.08), 0 3px 8px -2px rgba(26, 28, 25, 0.12);
-  --focus-ring: 0 0 0 3px rgba(35, 70, 168, 0.35);
+  --shadow-sm: 0 1px 0 rgba(20, 35, 43, 0.06);
+  --shadow-md: 0 1px 0 rgba(20, 35, 43, 0.05), 0 6px 18px rgba(20, 35, 43, 0.08);
+  --shadow-lg: 0 18px 50px rgba(6, 44, 53, 0.22);
+  --sombra-papel: 0 1px 0 rgba(20, 35, 43, 0.08), 0 3px 8px -2px rgba(20, 35, 43, 0.12);
+  --focus-ring: 0 0 0 3px rgba(14, 94, 111, 0.35);
 
   --radius-lg: 12px;
   --radius: 10px;
@@ -121,57 +123,57 @@
   --control-h-sm: 36px;
 }
 
-/* Tema oscuro (se activa con data-bs-theme="dark" desde App.jsx): la barra de noche */
+/* Tema oscuro (se activa con data-bs-theme="dark" desde App.jsx): azul noche como la app */
 [data-bs-theme='dark'] {
-  --bg: #131210;
-  --surface: #1c1a18;
-  --surface-2: #24221f;
-  --papel: #211f1c;
-  --border: #322f2b;
-  --border-strong: #48443e;
-  --text: #ede9e4;
-  --text-muted: #a8a197;
+  --bg: #0c1a1f;
+  --surface: #1b3039;
+  --surface-2: #152931;
+  --papel: #1b3039;
+  --border: #34474e;
+  --border-strong: #4f646b;
+  --text: #e3ecee;
+  --text-muted: #a9bbc1;
 
-  --primary: #dca883;
-  --primary-hover: #e8bd9d;
-  --primary-soft: rgba(220, 168, 131, 0.14);
-  --on-primary: #1d130d;
-  --accent: #ffd43b;
-  --accent-soft: rgba(255, 212, 59, 0.14);
-  --on-accent: #1a1c19;
+  --primary: #6cc4d4;
+  --primary-hover: #8ed3e0;
+  --primary-soft: rgba(108, 196, 212, 0.16);
+  --on-primary: #003640;
+  --accent: #ffa368;
+  --accent-soft: rgba(255, 163, 104, 0.16);
+  --on-accent: #0c1a1f;
 
-  --danger: #f0786d;
-  --on-danger: #1d0a08;
-  --danger-hover: #f59a91;
-  --danger-soft: rgba(240, 120, 109, 0.14);
+  --danger: #ffb4ab;
+  --on-danger: #690005;
+  --danger-hover: #ffcdc7;
+  --danger-soft: rgba(255, 180, 171, 0.14);
 
-  --lateral-bg: #0e0c0a;
-  --lateral-texto: #ede9e4;
-  --lateral-muted: #9c9287;
+  --lateral-bg: #08141a;
+  --lateral-texto: #e3ecee;
+  --lateral-muted: #a9bbc1;
   --lateral-hover: rgba(255, 255, 255, 0.05);
   --lateral-activo: rgba(255, 255, 255, 0.09);
   --lateral-borde: rgba(255, 255, 255, 0.08);
 
-  --hero-from: #0e0c0a;
-  --hero-to: #2b1a12;
-  --on-hero: #ede9e4;
+  --hero-from: #08141a;
+  --hero-to: #0b4c59;
+  --on-hero: #e3ecee;
 
-  --st-pendiente-bg: rgba(255, 212, 59, 0.15);
-  --st-pendiente-fg: #ffd95c;
-  --st-pendiente-linea: #ffd43b;
-  --st-aceptado-bg: rgba(110, 146, 240, 0.16);
-  --st-aceptado-fg: #a9bff6;
-  --st-aceptado-linea: #6e92f0;
-  --st-preparacion-bg: rgba(238, 140, 60, 0.16);
-  --st-preparacion-fg: #f4b27a;
-  --st-preparacion-linea: #ee8c3c;
-  --st-listo-bg: rgba(60, 180, 115, 0.17);
-  --st-listo-fg: #7fd6a5;
-  --st-listo-linea: #3cb473;
-  --st-entregado-bg: #27251f;
-  --st-entregado-fg: #b7b0a6;
-  --st-cancelado-bg: rgba(240, 120, 109, 0.15);
-  --st-cancelado-fg: #f59a91;
+  --st-pendiente-bg: #5c3b00;
+  --st-pendiente-fg: #ffe0b0;
+  --st-pendiente-linea: #ffc266;
+  --st-aceptado-bg: #0b4c59;
+  --st-aceptado-fg: #bceaf2;
+  --st-aceptado-linea: #6cc4d4;
+  --st-preparacion-bg: #ffa368;
+  --st-preparacion-fg: #0c1a1f;
+  --st-preparacion-linea: #ffa368;
+  --st-listo-bg: #7dd38a;
+  --st-listo-fg: #0b3912;
+  --st-listo-linea: #7dd38a;
+  --st-entregado-bg: #1e4d26;
+  --st-entregado-fg: #c3efc9;
+  --st-cancelado-bg: #93000a;
+  --st-cancelado-fg: #ffdad6;
 
   --tone-0-bg: rgba(196, 120, 66, 0.15);
   --tone-0-fg: #e3a87b;
@@ -182,15 +184,15 @@
   --tone-3-bg: rgba(196, 160, 66, 0.15);
   --tone-3-fg: #dcc27e;
 
-  --skeleton: #24221f;
-  --skeleton-shine: #2d2a26;
+  --skeleton: #152931;
+  --skeleton-shine: #1b3039;
   --overlay: rgba(0, 0, 0, 0.62);
 
   --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.35);
   --shadow-md: 0 1px 0 rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.6);
   --sombra-papel: 0 1px 0 rgba(0, 0, 0, 0.4), 0 4px 10px -2px rgba(0, 0, 0, 0.45);
-  --focus-ring: 0 0 0 3px rgba(169, 191, 246, 0.45);
+  --focus-ring: 0 0 0 3px rgba(108, 196, 212, 0.45);
 }
 
 /* =========================================================
@@ -889,7 +891,7 @@ textarea.input {
   align-items: center;
   gap: var(--space-1);
   font-weight: 500;
-  color: var(--st-listo-fg);
+  color: var(--st-listo-linea);
 }
 
 /* Botón que se ve como enlace, dentro de un texto */
@@ -923,8 +925,8 @@ textarea.input {
 }
 
 .alerta-ok {
-  background: var(--st-listo-bg);
-  color: var(--st-listo-fg);
+  background: var(--st-entregado-bg);
+  color: var(--st-entregado-fg);
 }
 
 .chip {
@@ -1106,7 +1108,7 @@ textarea.input {
   align-items: center;
   gap: var(--space-2);
   font-size: var(--fs-auxiliar);
-  color: var(--st-listo-fg);
+  color: var(--st-listo-linea);
   font-weight: 600;
 }
 
@@ -1245,8 +1247,8 @@ textarea.input {
 
 .columna-pendiente { --col: var(--st-pendiente-fg); --riel: var(--st-pendiente-linea); }
 .columna-aceptado { --col: var(--st-aceptado-fg); --riel: var(--st-aceptado-linea); }
-.columna-en_preparacion { --col: var(--st-preparacion-fg); --riel: var(--st-preparacion-linea); }
-.columna-listo { --col: var(--st-listo-fg); --riel: var(--st-listo-linea); }
+.columna-en_preparacion { --col: var(--st-preparacion-linea); --riel: var(--st-preparacion-linea); }
+.columna-listo { --col: var(--st-listo-linea); --riel: var(--st-listo-linea); }
 
 .columna-header {
   display: grid;
@@ -1520,8 +1522,8 @@ textarea.input {
   padding: var(--space-2) var(--space-2);
   border-left: 3px solid var(--st-preparacion-linea);
   border-radius: 0 var(--radius-papel) var(--radius-papel) 0;
-  background: var(--st-preparacion-bg);
-  color: var(--st-preparacion-fg);
+  background: var(--accent-soft);
+  color: var(--text);
   font-weight: 600;
   font-size: var(--fs-auxiliar);
   line-height: 1.35;
@@ -1824,8 +1826,8 @@ textarea.input {
 
 .timeline .estado-pendiente .timeline-punto { background: var(--st-pendiente-fg); }
 .timeline .estado-aceptado .timeline-punto { background: var(--st-aceptado-fg); }
-.timeline .estado-en-preparacion .timeline-punto { background: var(--st-preparacion-fg); }
-.timeline .estado-listo .timeline-punto { background: var(--st-listo-fg); }
+.timeline .estado-en-preparacion .timeline-punto { background: var(--st-preparacion-linea); }
+.timeline .estado-listo .timeline-punto { background: var(--st-listo-linea); }
 .timeline .estado-entregado .timeline-punto { background: var(--st-entregado-fg); }
 .timeline .estado-cancelado .timeline-punto { background: var(--st-cancelado-fg); }
 
@@ -2328,7 +2330,7 @@ textarea.input {
 }
 
 .texto-ok {
-  color: var(--st-listo-fg);
+  color: var(--st-listo-linea);
 }
 
 .boton-sm {
@@ -3277,7 +3279,7 @@ textarea.input {
 }
 
 .cifra-delta.is-sube {
-  color: var(--st-listo-fg);
+  color: var(--st-listo-linea);
 }
 
 .cifra-delta.is-baja {
@@ -4203,12 +4205,12 @@ a.boton {
 
 .boton-claro {
   background: #fff;
-  color: #173c35;
+  color: #062c35;
 }
 
 .boton-claro:hover {
-  background: #eef6f2;
-  color: #173c35;
+  background: #e3ecee;
+  color: #062c35;
 }
 
 .boton-contorno-claro {
