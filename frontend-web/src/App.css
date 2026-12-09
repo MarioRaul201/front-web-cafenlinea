@@ -1289,6 +1289,24 @@ textarea.input {
   flex-direction: column;
   gap: var(--space-5);
   min-height: 90px;
+  /* Cada columna se desplaza sola: muchos pedidos no alargan la página */
+  max-height: max(320px, calc(100vh - 300px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  /* Espacio para que la sombra y el borde dentado de las comandas no se corten */
+  padding: 2px 8px var(--space-3) 2px;
+  margin: -2px -8px 0 -2px;
+}
+
+.columna-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.columna-body::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
 }
 
 .columna-vacia {
@@ -4588,4 +4606,27 @@ button.lateral-usuario:hover {
 button.lateral-usuario:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 1199.98px) {
+  .columna-body {
+    max-height: 70vh;
+  }
+}
+
+/* Términos y privacidad, siempre a la mano en la barra lateral */
+.lateral-legal {
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-mini);
+  color: var(--lateral-muted);
+}
+
+.lateral-legal a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lateral-legal a:hover {
+  color: var(--lateral-texto);
+  text-decoration: underline;
 }

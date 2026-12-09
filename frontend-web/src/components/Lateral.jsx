@@ -225,6 +225,15 @@ export const Lateral = ({
             <IconLogout size={18} />
           </button>
         </div>
+        <p className="lateral-legal">
+          <a href="#terminos" onClick={onCerrar}>
+            Términos
+          </a>{' '}
+          ·{' '}
+          <a href="#privacidad" onClick={onCerrar}>
+            Privacidad
+          </a>
+        </p>
       </aside>
     </>
   )
