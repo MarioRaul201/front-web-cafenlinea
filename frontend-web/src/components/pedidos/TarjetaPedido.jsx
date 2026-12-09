@@ -4,6 +4,7 @@ import ItemsPedido from './ItemsPedido'
 import { IconClock, IconUser } from '../Icons'
 import { formatHora, formatPrice, folio, haceCuanto, minutosHasta } from '../../utils/formato'
 import { totalPiezas } from '../../utils/estados'
+import { alertaPedido } from '../../utils/alertas'
 
 // "en 8 min", "ahora", "5 min tarde"
 const cuentaRegresiva = (pedido, ahora) => {
@@ -25,9 +26,10 @@ export const TarjetaPedido = ({ pedido, estados, ahora, esNuevo = false, onAbrir
   const cuenta = cuentaRegresiva(pedido, ahora)
   const piezas = totalPiezas(pedido)
   const { hora, sufijo } = partirHora(formatHora(pedido.horaRecogida))
+  const alerta = alertaPedido(pedido, ahora)
 
   return (
-    <article className={`pedido-card comanda${esNuevo ? ' is-nuevo' : ''}`}>
+    <article className={`pedido-card comanda${esNuevo ? ' is-nuevo' : ''}${alerta ? ' is-urgente' : ''}`}>
       <button
         type="button"
         className="pedido-card-main"
@@ -46,6 +48,12 @@ export const TarjetaPedido = ({ pedido, estados, ahora, esNuevo = false, onAbrir
           </span>
           {cuenta && <span className={`cuenta cuenta-${cuenta.tono}`}>{cuenta.texto}</span>}
         </div>
+
+        {alerta && (
+          <p className="alerta-pedido" role="status">
+            {alerta}
+          </p>
+        )}
 
         {pedido.cliente?.nombre && (
           <p className="pedido-cliente">
