@@ -12,23 +12,106 @@ const FILTROS = [
   { id: 'reponer', label: 'Por reponer' },
 ]
 
+const REPONER_MAX = 9999
+
+// Unidades a sumar al inventario: entero de 1 a REPONER_MAX, o null si no sirve
+const leerCantidad = (texto) => {
+  const limpio = String(texto).trim()
+  if (!/^\d+$/.test(limpio)) return null
+  const n = Number(limpio)
+  return n >= 1 && n <= REPONER_MAX ? n : null
+}
+
+// Barra para sumar existencias: se escribe cuántas unidades llegaron
+const ReponerInventario = ({ producto, ocupado, onReponer, onCerrar }) => {
+  const { inventario } = producto
+  const [cantidad, setCantidad] = useState(String(inventario.cantidadReposicion))
+  const [aviso, setAviso] = useState(null)
+  const unidades = leerCantidad(cantidad)
+  const idCampo = `reponer-${producto.id}`
+
+  const enviar = (event) => {
+    event.preventDefault()
+    if (unidades === null) {
+      setAviso(`Escribe un número entero de 1 a ${REPONER_MAX.toLocaleString('es-MX')}.`)
+      return
+    }
+    onReponer(unidades)
+  }
+
+  return (
+    <form className="reponer" onSubmit={enviar} onKeyDown={(e) => e.key === 'Escape' && onCerrar()} noValidate>
+      <label htmlFor={idCampo} className="reponer-label">
+        ¿Cuántas unidades llegaron de <strong>{producto.nombre}</strong>?
+      </label>
+      <div className="reponer-controles">
+        <input
+          id={idCampo}
+          type="number"
+          inputMode="numeric"
+          min="1"
+          max={REPONER_MAX}
+          step="1"
+          className="input reponer-input"
+          value={cantidad}
+          onChange={(e) => {
+            setCantidad(e.target.value)
+            setAviso(null)
+          }}
+          onFocus={(e) => e.target.select()}
+          autoFocus
+          aria-invalid={aviso ? 'true' : undefined}
+          aria-describedby={`${idCampo}-ayuda`}
+        />
+        <button type="submit" className="boton boton-primario boton-sm" disabled={ocupado}>
+          {ocupado ? 'Sumando…' : 'Sumar al inventario'}
+        </button>
+        <button type="button" className="boton boton-texto boton-sm" onClick={onCerrar} disabled={ocupado}>
+          Cancelar
+        </button>
+      </div>
+      <p id={`${idCampo}-ayuda`} className={aviso ? 'texto-error reponer-ayuda' : 'texto-muted reponer-ayuda'}>
+        {aviso ??
+          (unidades === null
+            ? `De 1 a ${REPONER_MAX.toLocaleString('es-MX')} unidades.`
+            : `Quedarán ${(inventario.stock + unidades).toLocaleString('es-MX')} existencias.`)}
+      </p>
+    </form>
+  )
+}
+
+ReponerInventario.propTypes = {
+  producto: PropTypes.object.isRequired,
+  ocupado: PropTypes.bool,
+  onReponer: PropTypes.func.isRequired,
+  onCerrar: PropTypes.func.isRequired,
+}
+
 // Fila de un producto: disponibilidad, existencias y editar
 const FilaProducto = ({ producto, puedeEditar, onCambio, onEditar }) => {
   const [ocupado, setOcupado] = useState(null)
   const [error, setError] = useState(null)
+  const [reponiendo, setReponiendo] = useState(false)
   const Icon = iconForCategory(producto.categoria)
   const { inventario } = producto
 
+  // Devuelve true si salió bien
   const ejecutar = async (accion, fn) => {
     setOcupado(accion)
     setError(null)
     try {
       onCambio(await fn())
+      return true
     } catch (err) {
       setError(err.message)
+      return false
     } finally {
       setOcupado(null)
     }
+  }
+
+  const reponer = async (unidades) => {
+    if (await ejecutar('reponer', () => reponerInventario(producto.id, unidades))) setReponiendo(false)
   }
 
   return (
@@ -68,11 +151,11 @@ const FilaProducto = ({ producto, puedeEditar, onCambio, onEditar }) => {
         <button
           type="button"
           className="boton boton-texto boton-mini"
-          onClick={() => ejecutar('reponer', () => reponerInventario(producto.id))}
+          onClick={() => setReponiendo((r) => !r)}
           disabled={ocupado !== null}
-          title={`Sumar ${inventario.cantidadReposicion} unidades`}
+          aria-expanded={reponiendo}
         >
-          {ocupado === 'reponer' ? '…' : `+${inventario.cantidadReposicion}`}
+          Reponer
         </button>
       </div>
 
@@ -93,6 +176,15 @@ const FilaProducto = ({ producto, puedeEditar, onCambio, onEditar }) => {
           </button>
         )}
       </div>
+
+      {reponiendo && (
+        <ReponerInventario
+          producto={producto}
+          ocupado={ocupado === 'reponer'}
+          onReponer={reponer}
+          onCerrar={() => setReponiendo(false)}
+        />
+      )}
     </li>
   )
 }
