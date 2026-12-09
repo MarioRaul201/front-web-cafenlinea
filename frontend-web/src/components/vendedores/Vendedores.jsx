@@ -3,19 +3,27 @@ import PropTypes from 'prop-types'
 import Modal from '../Modal'
 import ErrorCampo from '../ErrorCampo'
 import CampoPassword from '../CampoPassword'
+import CodigoCorreo from '../CodigoCorreo'
 import { IconPlus, IconStore, IconUser } from '../Icons'
-import { getMisVendedores, registrarVendedor } from '../../services/api'
-import { PASSWORD_MIN, estadoCampo, validarCuenta } from '../../utils/validacion'
+import { getMisVendedores, registrarVendedor, solicitarCodigoRegistro } from '../../services/api'
+import { PASSWORD_MIN, codigoValido, estadoCampo, validarCuenta } from '../../utils/validacion'
+import { limpiar } from '../../utils/texto'
 
-// El dueño crea la cuenta del vendedor y le pasa su correo y contraseña.
+const ERRORES_CODIGO = ['CODIGO_INVALIDO', 'CODIGO_REQUERIDO']
+
+// El dueño crea la cuenta del vendedor en dos pasos: sus datos y luego el código
+// que le llega al vendedor a su correo (el vendedor se lo dice al dueño).
 // Los vendedores no pueden registrarse solos.
 const FormVendedor = ({ cafeterias, cafeteriaInicial, onClose, onCreado }) => {
+  const [paso, setPaso] = useState('datos') // 'datos' | 'codigo'
   const [form, setForm] = useState({
     nombre: '',
     correo: '',
     password: '',
     cafeteriaId: cafeteriaInicial ?? cafeterias[0]?.id ?? '',
   })
+  const [codigo, setCodigo] = useState('')
+  const [codigoError, setCodigoError] = useState(null)
   const [errores, setErrores] = useState({})
   const [error, setError] = useState(null)
   const [guardando, setGuardando] = useState(false)
@@ -27,31 +35,84 @@ const FormVendedor = ({ cafeterias, cafeteriaInicial, onClose, onCreado }) => {
   }
   const attrs = (campo) => estadoCampo(errores, campo)
 
-  const handleSubmit = async (event) => {
-    event.preventDefault()
-    const encontrados = validarCuenta(form)
-    if (!form.cafeteriaId) encontrados.cafeteriaId = 'Elige la cafetería donde va a trabajar.'
-    setErrores(encontrados)
-    setError(null)
-    if (Object.keys(encontrados).length > 0) return
+  const alFallar = (err) => {
+    if (err.code === 'CORREO_DUPLICADO') {
+      setPaso('datos')
+      setErrores((e) => ({ ...e, correo: 'Ya existe una cuenta con este correo.' }))
+    } else if (ERRORES_CODIGO.includes(err.code)) {
+      setCodigoError(err.message)
+    } else {
+      setError(err.message)
+    }
+  }
 
-    setGuardando(true)
+  const crear = async (codigoVerificacion) => {
     try {
       const nuevo = await registrarVendedor(form.cafeteriaId, {
-        nombre: form.nombre.trim(),
+        nombre: limpiar(form.nombre),
         correo: form.correo.trim(),
         password: form.password,
+        ...(codigoVerificacion ? { codigoVerificacion } : {}),
       })
       onCreado(nuevo)
     } catch (err) {
-      setError(err.message)
+      alFallar(err)
       setGuardando(false)
     }
   }
 
+  // Devuelve 'enviado', 'sin-correo' (el servidor no manda correos) o 'error'
+  const pedirCodigo = async () => {
+    try {
+      await solicitarCodigoRegistro(form.correo.trim(), limpiar(form.nombre))
+      return 'enviado'
+    } catch (err) {
+      if (err.code === 'SERVICE_UNAVAILABLE') return 'sin-correo'
+      alFallar(err)
+      return 'error'
+    }
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (guardando) return
+    setError(null)
+
+    if (paso === 'codigo') {
+      if (!codigoValido(codigo)) {
+        setCodigoError('Escribe los 6 dígitos del código.')
+        return
+      }
+      setGuardando(true)
+      await crear(codigo.trim())
+      return
+    }
+
+    const encontrados = validarCuenta(form)
+    if (!form.cafeteriaId) encontrados.cafeteriaId = 'Elige la cafetería donde va a trabajar.'
+    setErrores(encontrados)
+    if (Object.keys(encontrados).length > 0) return
+
+    setGuardando(true)
+    const resultado = await pedirCodigo()
+    if (resultado === 'enviado') {
+      setCodigo('')
+      setCodigoError(null)
+      setPaso('codigo')
+      setGuardando(false)
+    } else if (resultado === 'sin-correo') {
+      await crear(null)
+    } else {
+      setGuardando(false)
+    }
+  }
+
+  const cafeteria = cafeterias.find((c) => c.id === form.cafeteriaId)
+
   return (
     <Modal
-      titulo="Agregar vendedor"
+      titulo={paso === 'datos' ? 'Agregar vendedor' : 'Confirma el correo del vendedor'}
+      subtitulo={paso === 'codigo' ? `${limpiar(form.nombre)} · ${cafeteria?.nombre ?? ''}` : null}
       onClose={onClose}
       pie={
         <>
@@ -59,60 +120,88 @@ const FormVendedor = ({ cafeterias, cafeteriaInicial, onClose, onCreado }) => {
             Cancelar
           </button>
           <button type="submit" form="form-vendedor" className="boton boton-primario" disabled={guardando}>
-            {guardando ? 'Creando…' : 'Crear cuenta'}
+            {guardando ? 'Un momento…' : paso === 'datos' ? 'Continuar' : 'Crear cuenta'}
           </button>
         </>
       }
     >
       <form id="form-vendedor" className="form-grid" onSubmit={handleSubmit} noValidate>
-        <p className="nota-requeridos campo-ancho">
-          Los campos con <span className="requerido" aria-hidden="true" /> son obligatorios. Al terminar,
-          comparte con el vendedor su correo y contraseña para que entre al panel.
-        </p>
+        {paso === 'codigo' ? (
+          <div className="campo-ancho">
+            <CodigoCorreo
+              mensaje={
+                <>
+                  Le mandamos un código a <strong>{form.correo.trim()}</strong>. Pídele al vendedor que te lo diga
+                  para terminar de darlo de alta.
+                </>
+              }
+              codigo={codigo}
+              onCodigo={(valor) => {
+                setCodigo(valor)
+                setCodigoError(null)
+              }}
+              error={codigoError}
+              cargando={guardando}
+              onReenviar={async () => {
+                setError(null)
+                return (await pedirCodigo()) === 'enviado'
+              }}
+              onEditar={() => setPaso('datos')}
+              textoEditar="Corregir sus datos"
+            />
+          </div>
+        ) : (
+          <>
+            <p className="nota-requeridos campo-ancho">
+              Los campos con <span className="requerido" aria-hidden="true" /> son obligatorios. Le mandaremos un
+              código a su correo para confirmar que es suyo; al terminar, compártele su contraseña.
+            </p>
 
-        <label className="campo campo-ancho">
-          <span className="campo-label requerido">Nombre completo</span>
-          <input className="input" value={form.nombre} onChange={set('nombre')} placeholder="Ej. Luis Pérez" autoFocus {...attrs('nombre')} />
-          <ErrorCampo id="error-nombre" mensaje={errores.nombre} />
-        </label>
+            <label className="campo campo-ancho">
+              <span className="campo-label requerido">Nombre completo</span>
+              <input className="input" value={form.nombre} onChange={set('nombre')} placeholder="Ej. Luis Pérez" autoFocus {...attrs('nombre')} />
+              <ErrorCampo id="error-nombre" mensaje={errores.nombre} />
+            </label>
 
-        <label className="campo campo-ancho">
-          <span className="campo-label requerido">Correo</span>
-          <input
-            type="email"
-            className="input"
-            value={form.correo}
-            onChange={set('correo')}
-            autoComplete="off"
-            placeholder="correo@ejemplo.com"
-            {...attrs('correo')}
-          />
-          <ErrorCampo id="error-correo" mensaje={errores.correo} />
-        </label>
+            <label className="campo campo-ancho">
+              <span className="campo-label requerido">Correo del vendedor</span>
+              <input
+                type="email"
+                className="input"
+                value={form.correo}
+                onChange={set('correo')}
+                autoComplete="off"
+                placeholder="correo@ejemplo.com"
+                {...attrs('correo')}
+              />
+              <ErrorCampo id="error-correo" mensaje={errores.correo} />
+            </label>
 
-        <label className="campo">
-          <span className="campo-label requerido">Contraseña</span>
-          <CampoPassword
-            value={form.password}
-            onChange={set('password')}
-            autoComplete="new-password"
-            placeholder={`Mínimo ${PASSWORD_MIN} caracteres`}
-            {...attrs('password')}
-          />
-          <ErrorCampo id="error-password" mensaje={errores.password} />
-        </label>
+            <label className="campo">
+              <span className="campo-label requerido">Contraseña</span>
+              <CampoPassword
+                value={form.password}
+                onChange={set('password')}
+                autoComplete="new-password"
+                placeholder={`Mínimo ${PASSWORD_MIN} caracteres`}
+                {...attrs('password')}
+              />
+              <ErrorCampo id="error-password" mensaje={errores.password} />
+            </label>
 
-        <label className="campo">
-          <span className="campo-label requerido">Cafetería</span>
-          <select className="input" value={form.cafeteriaId} onChange={set('cafeteriaId')} {...attrs('cafeteriaId')}>
-            {cafeterias.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nombre}
-              </option>
-            ))}
-          </select>
-          <ErrorCampo id="error-cafeteriaId" mensaje={errores.cafeteriaId} />
-        </label>
+            <label className="campo">
+              <span className="campo-label requerido">Cafetería</span>
+              <select className="input" value={form.cafeteriaId} onChange={set('cafeteriaId')} {...attrs('cafeteriaId')}>
+                {cafeterias.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre}
+                  </option>
+                ))}
+              </select>
+              <ErrorCampo id="error-cafeteriaId" mensaje={errores.cafeteriaId} />
+            </label>
+          </>
+        )}
 
         {error && (
           <div className="alerta alerta-error campo-ancho" role="alert">

@@ -81,7 +81,7 @@ const PEDIDO = `
 const PRODUCTO = `
   id nombre descripcion categoria etiqueta imagenUrl
   precio { monto moneda }
-  disponible agotado destacado tiempoPreparacionMin cafeteriaId
+  disponible agotado destacado tiempoPreparacionMin sinPreparacion aplicaA extras cafeteriaId
   inventario { stock puntoReorden cantidadReposicion requiereReposicion }
 `
 
@@ -221,13 +221,15 @@ export const registrarProducto = async (variables) => {
     `mutation Nuevo(
       $nombre: String!, $precio: DineroInput!, $disponible: Boolean, $inventario: InventarioInput!,
       $cafeteriaId: ID!, $descripcion: String, $categoria: String, $imagenUrl: String,
-      $destacado: Boolean, $etiqueta: String, $tiempoPreparacionMin: Int
+      $destacado: Boolean, $etiqueta: String, $tiempoPreparacionMin: Int,
+      $sinPreparacion: Boolean, $aplicaA: [String!], $extras: [ID!]
     ) {
       registrarProducto(
         nombre: $nombre, precio: $precio, disponible: $disponible, inventario: $inventario,
         cafeteriaId: $cafeteriaId, descripcion: $descripcion, categoria: $categoria,
         imagenUrl: $imagenUrl, destacado: $destacado, etiqueta: $etiqueta,
-        tiempoPreparacionMin: $tiempoPreparacionMin
+        tiempoPreparacionMin: $tiempoPreparacionMin, sinPreparacion: $sinPreparacion,
+        aplicaA: $aplicaA, extras: $extras
       ) { ${PRODUCTO} }
     }`,
     variables,
@@ -235,15 +237,16 @@ export const registrarProducto = async (variables) => {
   return data.registrarProducto
 }
 
-// Sube una imagen de producto a Cloudinary con la firma que genera el backend
-export const subirImagenProducto = async (cafeteriaId, archivo) => {
+// Sube una imagen a Cloudinary con la firma que genera el backend.
+// tipo: PRODUCTO (necesita cafeteriaId) o PERFIL (foto de la cuenta)
+const subirImagen = async (tipo, cafeteriaId, archivo) => {
   const data = await graphqlRequest(
-    `mutation Firma($cafeteriaId: ID) {
-      solicitarFirmaSubida(tipo: PRODUCTO, cafeteriaId: $cafeteriaId) {
+    `mutation Firma($tipo: TipoRecursoImagen!, $cafeteriaId: ID) {
+      solicitarFirmaSubida(tipo: $tipo, cafeteriaId: $cafeteriaId) {
         signature timestamp apiKey cloudName folder uploadPreset
       }
     }`,
-    { cafeteriaId },
+    { tipo, cafeteriaId },
   )
   const firma = data.solicitarFirmaSubida
 
@@ -270,6 +273,9 @@ export const subirImagenProducto = async (cafeteriaId, archivo) => {
   }
   return json.secure_url
 }
+
+export const subirImagenProducto = (cafeteriaId, archivo) => subirImagen('PRODUCTO', cafeteriaId, archivo)
+export const subirFotoPerfil = (archivo) => subirImagen('PERFIL', null, archivo)
 
 // ---------------------------------------------------------------
 // Cafeterías (JEFE)
@@ -323,4 +329,135 @@ export const registrarVendedor = async (cafeteriaId, cuenta) => {
     { cafeteriaId, cuenta },
   )
   return data.registrarVendedor
+}
+
+// ---------------------------------------------------------------
+// Confirmar correo y recuperar contraseña (públicos)
+// ---------------------------------------------------------------
+// Manda al correo un código de 6 dígitos para confirmar que es de quien se registra
+export const solicitarCodigoRegistro = async (correo, nombre = null) => {
+  await graphqlRequest(
+    `mutation Codigo($correo: String!, $nombre: String) { solicitarCodigoRegistro(correo: $correo, nombre: $nombre) }`,
+    { correo, nombre },
+  )
+}
+
+export const solicitarRecuperacionPassword = async (correo) => {
+  await graphqlRequest(`mutation Recuperar($correo: String!) { solicitarRecuperacionPassword(correo: $correo) }`, {
+    correo,
+  })
+}
+
+export const restablecerPassword = async (correo, codigo, nuevaPassword) => {
+  await graphqlRequest(
+    `mutation Restablecer($correo: String!, $codigo: String!, $nuevaPassword: String!) {
+      restablecerPassword(correo: $correo, codigo: $codigo, nuevaPassword: $nuevaPassword)
+    }`,
+    { correo, codigo, nuevaPassword },
+  )
+}
+
+// ---------------------------------------------------------------
+// Mi cuenta
+// ---------------------------------------------------------------
+// Cambia la contraseña; las otras sesiones se cierran, la actual sigue
+export const cambiarPassword = async (actual, nueva) => {
+  await graphqlRequest(`mutation Cambiar($actual: String!, $nueva: String!) { cambiarPassword(actual: $actual, nueva: $nueva) }`, {
+    actual,
+    nueva,
+  })
+}
+
+export const actualizarMiNombre = async (nombre) => {
+  const data = await graphqlRequest(`mutation Nombre($nombre: String!) { actualizarMiNombre(nombre: $nombre) { ${USUARIO} } }`, {
+    nombre,
+  })
+  return data.actualizarMiNombre
+}
+
+export const actualizarFotoPerfil = async (fotoUrl) => {
+  const data = await graphqlRequest(
+    `mutation Foto($fotoUrl: String!) { actualizarFotoPerfil(fotoUrl: $fotoUrl) { ${USUARIO} } }`,
+    { fotoUrl },
+  )
+  return data.actualizarFotoPerfil
+}
+
+// ---------------------------------------------------------------
+// Reportes (JEFE)
+// ---------------------------------------------------------------
+// Histórico por cafetería del negocio de la sesión
+export const getResumenNegocio = async () => {
+  const data = await graphqlRequest(
+    `query { resumenNegocio { cafeteriaId nombreCafeteria pedidos entregados cancelados
+      ingresos { monto moneda } ticketPromedio { monto moneda } } }`,
+  )
+  return data.resumenNegocio
+}
+
+// ---------------------------------------------------------------
+// Plataforma (ADMIN_PLATAFORMA)
+// ---------------------------------------------------------------
+const NEGOCIO_ADMIN = `
+  id nombre estado motivoRechazo creadoEn activo
+  dueno { id nombre correo }
+  cafeterias { id nombre ubicacion activa escuela { id nombre ciudad } }
+`
+
+export const getNegociosPorEstado = async (estado) => {
+  const data = await graphqlRequest(
+    `query Negocios($estado: EstadoNegocio!) { negociosPorEstado(estado: $estado) { ${NEGOCIO_ADMIN} } }`,
+    { estado },
+  )
+  return data.negociosPorEstado
+}
+
+export const aprobarNegocio = async (negocioId) => {
+  const data = await graphqlRequest(
+    `mutation Aprobar($negocioId: ID!) { aprobarNegocio(negocioId: $negocioId) { ${NEGOCIO_ADMIN} } }`,
+    { negocioId },
+  )
+  return data.aprobarNegocio
+}
+
+// También sirve para dar de baja un negocio aprobado: sus cafeterías se ocultan
+export const rechazarNegocio = async (negocioId, motivo) => {
+  const data = await graphqlRequest(
+    `mutation Rechazar($negocioId: ID!, $motivo: String!) { rechazarNegocio(negocioId: $negocioId, motivo: $motivo) { ${NEGOCIO_ADMIN} } }`,
+    { negocioId, motivo },
+  )
+  return data.rechazarNegocio
+}
+
+export const getEscuelasPlataforma = async () => {
+  const data = await graphqlRequest(`query { escuelasPlataforma { id clave nombre ciudad activa cafeterias { id } } }`)
+  return data.escuelasPlataforma
+}
+
+export const cambiarEstadoEscuela = async (escuelaId, activa) => {
+  const data = await graphqlRequest(
+    `mutation EstadoEscuela($escuelaId: ID!, $activa: Boolean!) {
+      cambiarEstadoEscuela(escuelaId: $escuelaId, activa: $activa) { id clave nombre ciudad activa cafeterias { id } }
+    }`,
+    { escuelaId, activa },
+  )
+  return data.cambiarEstadoEscuela
+}
+
+// Todas las monedas, también las inactivas
+export const getTodasLasMonedas = async () => {
+  const data = await graphqlRequest(`query { monedas { id codigo nombre simbolo decimales activa } }`)
+  return data.monedas
+}
+
+export const registrarMoneda = async ({ codigo, nombre, simbolo, decimales }) => {
+  const data = await graphqlRequest(
+    `mutation Moneda($codigo: String!, $nombre: String!, $simbolo: String!, $decimales: Int) {
+      registrarMoneda(codigo: $codigo, nombre: $nombre, simbolo: $simbolo, decimales: $decimales) {
+        id codigo nombre simbolo decimales activa
+      }
+    }`,
+    { codigo, nombre, simbolo, decimales },
+  )
+  return data.registrarMoneda
 }
