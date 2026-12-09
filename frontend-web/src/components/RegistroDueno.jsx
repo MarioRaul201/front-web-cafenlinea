@@ -19,6 +19,7 @@ const vacio = {
   correo: '',
   password: '',
   confirmar: '',
+  aceptaTerminos: false,
 }
 
 const validar = (form) => {
@@ -29,6 +30,7 @@ const validar = (form) => {
   const escuela = validarEscuela(form.escuela)
   if (escuela.escuela) errores.escuela = escuela.escuela
   if (escuela.ciudad) errores.ciudad = escuela.ciudad
+  if (!form.aceptaTerminos) errores.aceptaTerminos = 'Para registrarte, acepta los términos y el aviso de privacidad.'
   return errores
 }
 
@@ -64,8 +66,8 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
     setErrores((e) => (campos.some((c) => e[c]) ? { ...e, ...Object.fromEntries(campos.map((c) => [c, undefined])) } : e))
 
   const set = (campo) => (event) => {
-    const { value } = event.target
-    setForm((f) => ({ ...f, [campo]: value }))
+    const { type, checked, value } = event.target
+    setForm((f) => ({ ...f, [campo]: type === 'checkbox' ? checked : value }))
     quitarError(campo)
     if (campo === 'correo') setCorreoDuplicado(false)
   }
@@ -85,7 +87,8 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
   }
 
   // Crea la cuenta, el negocio y la cafetería. Sin código solo si el servidor no manda correos.
-  const registrar = async (codigoVerificacion) => {
+  // avisoEnvio: por qué no se pudo mandar el código, si se intentó registrar sin él
+  const registrar = async (codigoVerificacion, avisoEnvio = null) => {
     const nombreNegocio = limpiar(form.nombreNegocio)
     try {
       await onRegistrar({
@@ -103,23 +106,25 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
       })
     } catch (err) {
       if (err.code === 'CORREO_DUPLICADO') marcarCorreoDuplicado()
+      // El servidor sí pide el código pero el correo no salió: el problema es el envío
+      else if (ERRORES_CODIGO.includes(err.code) && avisoEnvio) setError(avisoEnvio)
       else if (ERRORES_CODIGO.includes(err.code)) setCodigoError(err.message)
       else setError(err.message)
       setEnviando(false)
     }
   }
 
-  // Manda el código al correo. Devuelve 'enviado', 'sin-correo' o 'error'.
+  // Manda el código al correo. Devuelve { estado: 'enviado' | 'sin-correo' | 'error', mensaje }.
   const pedirCodigo = async () => {
     try {
       await solicitarCodigoRegistro(form.correo.trim(), limpiar(form.nombre))
-      return 'enviado'
+      return { estado: 'enviado' }
     } catch (err) {
-      // El servidor no tiene correo configurado: deja registrar sin código
-      if (err.code === 'SERVICE_UNAVAILABLE') return 'sin-correo'
+      // El correo no salió: se intenta registrar sin código por si el servidor no tiene correos
+      if (err.code === 'SERVICE_UNAVAILABLE') return { estado: 'sin-correo', mensaje: err.message }
       if (err.code === 'CORREO_DUPLICADO') marcarCorreoDuplicado()
       else setError(err.message)
-      return 'error'
+      return { estado: 'error' }
     }
   }
 
@@ -133,13 +138,13 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
     }
     setEnviando(true)
     const resultado = await pedirCodigo()
-    if (resultado === 'enviado') {
+    if (resultado.estado === 'enviado') {
       setCodigo('')
       setCodigoError(null)
       setPaso('codigo')
       setEnviando(false)
-    } else if (resultado === 'sin-correo') {
-      await registrar(null)
+    } else if (resultado.estado === 'sin-correo') {
+      await registrar(null, resultado.mensaje)
     } else {
       setEnviando(false)
     }
@@ -165,7 +170,9 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
   const reenviar = async () => {
     setError(null)
     setCodigoError(null)
-    return (await pedirCodigo()) === 'enviado'
+    const resultado = await pedirCodigo()
+    if (resultado.estado === 'sin-correo') setError(resultado.mensaje)
+    return resultado.estado === 'enviado'
   }
 
   return (
@@ -375,15 +382,32 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
           <div className="registro-nota">
             <strong>¿Qué sigue?</strong> Revisaremos tus datos y te contactaremos. Mientras tanto ya puedes
             preparar tu menú y dar de alta a tus vendedores; los alumnos verán tu cafetería cuando la aprobemos.
-            Al continuar aceptas los{' '}
-            <a href="/terminos" className="enlace">
-              términos y condiciones
-            </a>{' '}
-            y el{' '}
-            <a href="/privacidad" className="enlace">
-              aviso de privacidad
-            </a>
-            .
+          </div>
+
+          {/* Los enlaces abren otra pestaña para no perder lo que ya se escribió */}
+          <div className="campo">
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.aceptaTerminos}
+                onChange={set('aceptaTerminos')}
+                {...attrs('aceptaTerminos')}
+              />
+              <span className="check-texto">
+                <span>
+                  He leído y acepto los{' '}
+                  <a href="/terminos" className="enlace" target="_blank" rel="noopener noreferrer">
+                    términos y condiciones
+                  </a>{' '}
+                  y el{' '}
+                  <a href="/privacidad" className="enlace" target="_blank" rel="noopener noreferrer">
+                    aviso de privacidad
+                  </a>
+                  .
+                </span>
+              </span>
+            </label>
+            <ErrorCampo id="error-aceptaTerminos" mensaje={errores.aceptaTerminos} />
           </div>
 
           <button type="submit" className="boton boton-primario boton-bloque" disabled={enviando}>

@@ -35,10 +35,14 @@ const FormVendedor = ({ cafeterias, cafeteriaInicial, onClose, onCreado }) => {
   }
   const attrs = (campo) => estadoCampo(errores, campo)
 
-  const alFallar = (err) => {
+  // avisoEnvio: por qué no se pudo mandar el código, si se intentó crear la cuenta sin él
+  const alFallar = (err, avisoEnvio = null) => {
     if (err.code === 'CORREO_DUPLICADO') {
       setPaso('datos')
       setErrores((e) => ({ ...e, correo: 'Ya existe una cuenta con este correo.' }))
+    } else if (ERRORES_CODIGO.includes(err.code) && avisoEnvio) {
+      // El servidor sí pide el código pero el correo no salió: el problema es el envío
+      setError(avisoEnvio)
     } else if (ERRORES_CODIGO.includes(err.code)) {
       setCodigoError(err.message)
     } else {
@@ -46,7 +50,7 @@ const FormVendedor = ({ cafeterias, cafeteriaInicial, onClose, onCreado }) => {
     }
   }
 
-  const crear = async (codigoVerificacion) => {
+  const crear = async (codigoVerificacion, avisoEnvio = null) => {
     try {
       const nuevo = await registrarVendedor(form.cafeteriaId, {
         nombre: limpiar(form.nombre),
@@ -56,20 +60,22 @@ const FormVendedor = ({ cafeterias, cafeteriaInicial, onClose, onCreado }) => {
       })
       onCreado(nuevo)
     } catch (err) {
-      alFallar(err)
+      alFallar(err, avisoEnvio)
       setGuardando(false)
     }
   }
 
-  // Devuelve 'enviado', 'sin-correo' (el servidor no manda correos) o 'error'
+  // Devuelve { estado: 'enviado' | 'sin-correo' | 'error', mensaje }.
+  // 'sin-correo': el servidor no pudo mandar el correo; se intenta crear sin código
+  // por si el servidor no tiene correos configurados.
   const pedirCodigo = async () => {
     try {
       await solicitarCodigoRegistro(form.correo.trim(), limpiar(form.nombre))
-      return 'enviado'
+      return { estado: 'enviado' }
     } catch (err) {
-      if (err.code === 'SERVICE_UNAVAILABLE') return 'sin-correo'
+      if (err.code === 'SERVICE_UNAVAILABLE') return { estado: 'sin-correo', mensaje: err.message }
       alFallar(err)
-      return 'error'
+      return { estado: 'error' }
     }
   }
 
@@ -95,13 +101,13 @@ const FormVendedor = ({ cafeterias, cafeteriaInicial, onClose, onCreado }) => {
 
     setGuardando(true)
     const resultado = await pedirCodigo()
-    if (resultado === 'enviado') {
+    if (resultado.estado === 'enviado') {
       setCodigo('')
       setCodigoError(null)
       setPaso('codigo')
       setGuardando(false)
-    } else if (resultado === 'sin-correo') {
-      await crear(null)
+    } else if (resultado.estado === 'sin-correo') {
+      await crear(null, resultado.mensaje)
     } else {
       setGuardando(false)
     }
@@ -144,7 +150,9 @@ const FormVendedor = ({ cafeterias, cafeteriaInicial, onClose, onCreado }) => {
               cargando={guardando}
               onReenviar={async () => {
                 setError(null)
-                return (await pedirCodigo()) === 'enviado'
+                const resultado = await pedirCodigo()
+                if (resultado.estado === 'sin-correo') setError(resultado.mensaje)
+                return resultado.estado === 'enviado'
               }}
               onEditar={() => setPaso('datos')}
               textoEditar="Corregir sus datos"
