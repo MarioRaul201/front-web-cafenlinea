@@ -127,7 +127,7 @@ Así la página sabe a dónde pedir los datos. Si algún día el backend cambia 
 - La página es de una sola pantalla: la sección va en la dirección después del `#` (`#inicio`, `#entrar`, `#registro`, `#pedidos`, `#resumen`…), así sobrevive a un F5.
 - El **Resumen** se calcula en el navegador con los pedidos de la cafetería, por eso también lo ve el vendedor. El histórico de todas las cafeterías sale del reporte del backend y solo lo ve el dueño.
 - Si el servidor no tiene configurado el envío de correos, el registro se hace sin código (el backend lo permite en ese caso).
-- El correo y el WhatsApp de soporte están en `src/utils/empresa.js` (son los mismos de la app).
+- El correo y el WhatsApp de soporte están en `src/utils/empresa.js`.
 
 ## ¿Dónde está cada cosa?
 
