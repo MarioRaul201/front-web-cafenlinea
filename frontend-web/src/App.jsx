@@ -284,7 +284,7 @@ function App() {
     }
 
     if (vistaActual === 'productos') {
-      return <Productos key={cafeteriaId} cafeteriaId={cafeteriaId} puedeEditar={esJefe} />
+      return <Productos key={cafeteriaId} cafeteriaId={cafeteriaId} puedeEditarTiempos={esJefe} />
     }
 
     return (

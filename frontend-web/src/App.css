@@ -1791,6 +1791,62 @@ textarea.input {
   margin-bottom: var(--space-4);
 }
 
+/* Opciones que se marcan como fichas (categorías de un extra, extras de un producto) */
+.form-opciones {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  margin: 0 0 var(--space-4);
+  min-width: 0;
+}
+
+.form-opciones legend {
+  float: none;
+  width: auto;
+  padding: 0 var(--space-1);
+  margin: 0;
+}
+
+.form-opciones .campo-sub {
+  display: block;
+  margin: 0 0 var(--space-3);
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-sm);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: var(--fs-auxiliar);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.opcion input {
+  accent-color: var(--primary);
+  margin: 0;
+}
+
+.opcion.is-activa {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.opcion:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
 /* =========================================================
    Cafeterías
    ========================================================= */
@@ -2015,6 +2071,110 @@ textarea.input {
 
 .registro-nota strong {
   color: var(--text);
+}
+
+/* Indicador de pasos: "Tus datos → Confirma tu correo" */
+.registro-progreso {
+  list-style: none;
+  display: flex;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0 0 var(--space-5);
+  counter-reset: paso;
+}
+
+.registro-progreso li {
+  flex: 1;
+  counter-increment: paso;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--fs-auxiliar);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.registro-progreso li::before {
+  content: '';
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.registro-progreso li.is-actual,
+.registro-progreso li.is-hecho {
+  color: var(--text);
+}
+
+.registro-progreso li.is-actual::before,
+.registro-progreso li.is-hecho::before {
+  background: var(--primary);
+}
+
+/* Datos que se van a enviar, en el paso del código */
+.registro-resumen {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-auxiliar);
+}
+
+.registro-resumen div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.registro-resumen dt {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.registro-resumen dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Paso "confirma tu correo" (registro, vendedores y recuperar contraseña) */
+.codigo-correo-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--text);
+}
+
+.codigo-correo-aviso p {
+  margin: 0;
+  font-size: var(--fs-texto);
+  overflow-wrap: anywhere;
+}
+
+.codigo-correo-icono {
+  flex: none;
+  color: var(--primary);
+  margin-top: 1px;
+}
+
+.codigo-correo .input-codigo {
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+}
+
+.codigo-correo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: calc(var(--space-2) * -1) 0 var(--space-4);
 }
 
 /* Pasos del registro en el panel lateral */

@@ -4,6 +4,7 @@ import Modal from '../Modal'
 import { IconImage } from '../Icons'
 import ErrorCampo from '../ErrorCampo'
 import { estadoCampo as atributosCampo } from '../../utils/validacion'
+import { normalizar } from '../../utils/texto'
 import { actualizarProducto, registrarProducto, subirImagenProducto } from '../../services/api'
 
 const vacio = {
@@ -14,6 +15,9 @@ const vacio = {
   monto: '',
   moneda: 'MXN',
   tiempoPreparacionMin: 5,
+  sinPreparacion: false,
+  aplicaA: [],
+  extras: [],
   destacado: false,
   disponible: true,
   imagenUrl: '',
@@ -22,14 +26,22 @@ const vacio = {
   cantidadReposicion: 20,
 }
 
+// Los extras (leche de almendra, tocino…) son productos de la categoría "Extras"
+const esCategoriaExtras = (categoria) => normalizar(categoria) === 'extras'
+// Un extra no se ofrece en estas categorías
+const NO_ADMITEN_EXTRAS = ['extras', 'combos']
+
+const mismaLista = (a, b) => [...a].sort().join('|') === [...b].sort().join('|')
+
 // Revisa los campos obligatorios y devuelve un mensaje por campo con error
-const validar = (form, esNuevo) => {
+const validar = (form, esNuevo, validarTiempo) => {
   const errores = {}
   const entero = (v) => Number.isInteger(Number(v)) && String(v).trim() !== ''
   if (!form.nombre.trim()) errores.nombre = 'Escribe el nombre del producto.'
   if (!(Number(form.monto) > 0)) errores.monto = 'El precio debe ser mayor a 0.'
-  if (!entero(form.tiempoPreparacionMin) || Number(form.tiempoPreparacionMin) < 1) {
-    errores.tiempoPreparacionMin = 'Debe ser de al menos 1 minuto.'
+  const tiempo = Number(form.tiempoPreparacionMin)
+  if (validarTiempo && (!entero(form.tiempoPreparacionMin) || tiempo < 1 || tiempo > 120)) {
+    errores.tiempoPreparacionMin = 'Debe ser de 1 a 120 minutos.'
   }
   if (esNuevo) {
     if (!entero(form.stock) || Number(form.stock) < 0) errores.stock = 'Escribe un número entero, 0 o más.'
@@ -49,6 +61,9 @@ const desdeProducto = (p) => ({
   monto: String(p.precio.monto),
   moneda: p.precio.moneda,
   tiempoPreparacionMin: p.tiempoPreparacionMin,
+  sinPreparacion: p.sinPreparacion ?? false,
+  aplicaA: p.aplicaA ?? [],
+  extras: p.extras ?? [],
   destacado: p.destacado,
   disponible: p.disponible,
   imagenUrl: p.imagenUrl ?? '',
@@ -57,8 +72,18 @@ const desdeProducto = (p) => ({
   cantidadReposicion: p.inventario.cantidadReposicion,
 })
 
-// Alta o edición de un platillo (solo JEFE). Al editar se mandan solo los campos que cambiaron.
-export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], monedas = [], onClose, onGuardado }) => {
+// Alta o edición de un platillo (vendedor o dueño). Al editar se mandan solo los campos
+// que cambiaron. Los tiempos de preparación solo los cambia el dueño.
+export const FormProducto = ({
+  producto = null,
+  cafeteriaId,
+  categorias = [],
+  productos = [],
+  monedas = [],
+  puedeEditarTiempos = false,
+  onClose,
+  onGuardado,
+}) => {
   const esNuevo = producto === null
   const [form, setForm] = useState(() => (esNuevo ? vacio : desdeProducto(producto)))
   const [guardando, setGuardando] = useState(false)
@@ -74,6 +99,18 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
   }
 
   const estadoCampo = (campo) => atributosCampo(errores, campo)
+
+  const esExtra = esCategoriaExtras(form.categoria)
+  // Categorías donde puede ofrecerse un extra
+  const categoriasParaExtras = categorias.filter((c) => !NO_ADMITEN_EXTRAS.includes(normalizar(c)))
+  // Extras de esta cafetería que se le pueden agregar a un producto normal
+  const extrasDisponibles = productos.filter((p) => esCategoriaExtras(p.categoria) && p.id !== producto?.id)
+
+  const alternar = (campo, valor) =>
+    setForm((f) => ({
+      ...f,
+      [campo]: f[campo].includes(valor) ? f[campo].filter((v) => v !== valor) : [...f[campo], valor],
+    }))
 
   const alElegirImagen = async (event) => {
     const archivo = event.target.files?.[0]
@@ -99,7 +136,7 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
     event.preventDefault()
     const monto = Number(form.monto)
     const tiempo = Number(form.tiempoPreparacionMin)
-    const encontrados = validar(form, esNuevo)
+    const encontrados = validar(form, esNuevo, puedeEditarTiempos && !form.sinPreparacion)
     setErrores(encontrados)
     if (Object.keys(encontrados).length > 0) {
       setError(null)
@@ -118,7 +155,9 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
           categoria: form.categoria.trim() || 'General',
           etiqueta: form.etiqueta.trim(),
           precio: { monto, moneda: form.moneda },
-          tiempoPreparacionMin: tiempo,
+          // El vendedor no manda tiempos: se usa el de por defecto del servidor
+          ...(puedeEditarTiempos ? { tiempoPreparacionMin: tiempo, sinPreparacion: form.sinPreparacion } : {}),
+          ...(esExtra ? { aplicaA: form.aplicaA } : { extras: form.extras }),
           destacado: form.destacado,
           disponible: form.disponible,
           imagenUrl: form.imagenUrl || null,
@@ -137,7 +176,12 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
         for (const campo of ['destacado', 'disponible']) {
           if (form[campo] !== original[campo]) cambios[campo] = form[campo]
         }
-        if (tiempo !== original.tiempoPreparacionMin) cambios.tiempoPreparacionMin = tiempo
+        if (puedeEditarTiempos) {
+          if (form.sinPreparacion !== original.sinPreparacion) cambios.sinPreparacion = form.sinPreparacion
+          if (!form.sinPreparacion && tiempo !== original.tiempoPreparacionMin) cambios.tiempoPreparacionMin = tiempo
+        }
+        if (esExtra && !mismaLista(form.aplicaA, original.aplicaA)) cambios.aplicaA = form.aplicaA
+        if (!esExtra && !mismaLista(form.extras, original.extras)) cambios.extras = form.extras
         if (monto !== Number(original.monto) || form.moneda !== original.moneda) {
           cambios.precio = { monto, moneda: form.moneda }
         }
@@ -217,6 +261,7 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
           <label className="campo">
             <span className="campo-label">Categoría</span>
             <input className="input" value={form.categoria} onChange={set('categoria')} list="lista-categorias" placeholder="Ej. Bebidas" />
+            <span className="campo-sub">Usa “Extras” para complementos como leche de almendra o tocino.</span>
             <datalist id="lista-categorias">
               {categorias.map((c) => (
                 <option key={c} value={c} />
@@ -261,14 +306,75 @@ export const FormProducto = ({ producto = null, cafeteriaId, categorias = [], mo
               className="input"
               type="number"
               min="1"
+              max="120"
               step="1"
-              value={form.tiempoPreparacionMin}
+              value={form.sinPreparacion ? 0 : form.tiempoPreparacionMin}
               onChange={set('tiempoPreparacionMin')}
+              disabled={!puedeEditarTiempos || form.sinPreparacion}
               required
+              aria-describedby="ayuda-tiempo"
               {...estadoCampo('tiempoPreparacionMin')}
             />
             <ErrorCampo id="error-tiempoPreparacionMin" mensaje={errores.tiempoPreparacionMin} />
+            {!errores.tiempoPreparacionMin && (
+              <span id="ayuda-tiempo" className="campo-sub">
+                {!puedeEditarTiempos
+                  ? 'Solo el dueño cambia los tiempos de preparación.'
+                  : form.sinPreparacion
+                    ? 'No suma tiempo al pedido.'
+                    : 'Se usa para calcular la hora de recogida.'}
+              </span>
+            )}
           </label>
+
+          <label className="check campo-ancho">
+            <input
+              type="checkbox"
+              checked={form.sinPreparacion}
+              onChange={set('sinPreparacion')}
+              disabled={!puedeEditarTiempos}
+            />
+            <span>
+              <strong>Ya está listo para entregar</strong>
+              <small>Aguas, refrescos, papitas… No suma tiempo ni espera la fila de la cocina.</small>
+            </span>
+          </label>
+
+          {esExtra ? (
+            <fieldset className="campo-ancho form-opciones">
+              <legend className="campo-label">¿En qué productos se ofrece?</legend>
+              <p className="campo-sub">
+                {categoriasParaExtras.length === 0
+                  ? 'Todavía no hay otras categorías: este extra se ofrecerá en todo el menú.'
+                  : 'Elige las categorías. Si no eliges ninguna, se ofrece en todo el menú.'}
+              </p>
+              <div className="opciones">
+                {categoriasParaExtras.map((c) => (
+                  <label key={c} className={`opcion${form.aplicaA.includes(c) ? ' is-activa' : ''}`}>
+                    <input type="checkbox" checked={form.aplicaA.includes(c)} onChange={() => alternar('aplicaA', c)} />
+                    {c}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : (
+            extrasDisponibles.length > 0 && (
+              <fieldset className="campo-ancho form-opciones">
+                <legend className="campo-label">Extras que se le pueden agregar</legend>
+                <p className="campo-sub">
+                  Si no eliges ninguno, se ofrecen los extras que aplican a su categoría.
+                </p>
+                <div className="opciones">
+                  {extrasDisponibles.map((x) => (
+                    <label key={x.id} className={`opcion${form.extras.includes(x.id) ? ' is-activa' : ''}`}>
+                      <input type="checkbox" checked={form.extras.includes(x.id)} onChange={() => alternar('extras', x.id)} />
+                      {x.nombre}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )
+          )}
 
           {esNuevo && (
             <fieldset className="campo-ancho form-inventario">
@@ -322,7 +428,9 @@ FormProducto.propTypes = {
   producto: PropTypes.object,
   cafeteriaId: PropTypes.string.isRequired,
   categorias: PropTypes.arrayOf(PropTypes.string),
+  productos: PropTypes.arrayOf(PropTypes.object),
   monedas: PropTypes.arrayOf(PropTypes.object),
+  puedeEditarTiempos: PropTypes.bool,
   onClose: PropTypes.func.isRequired,
   onGuardado: PropTypes.func.isRequired,
 }
