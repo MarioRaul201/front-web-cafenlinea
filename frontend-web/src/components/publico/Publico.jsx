@@ -14,7 +14,7 @@ export const Publico = ({ children, theme, onToggleTheme }) => (
   <div className="publico">
     <header className="publico-header">
       <div className="publico-contenedor publico-header-inner">
-        <a href="#inicio" className="brand" aria-label="Cafe Online, inicio">
+        <a href="/" className="brand" aria-label="Cafe Online, inicio">
           <span className="brand-mark">
             <IconCoffee size={22} />
           </span>
@@ -37,10 +37,10 @@ export const Publico = ({ children, theme, onToggleTheme }) => (
           >
             {theme === 'light' ? <IconMoon size={19} /> : <IconSun size={19} />}
           </button>
-          <a href="#entrar" className="boton boton-texto publico-entrar">
+          <a href="/entrar" className="boton boton-texto publico-entrar">
             Entrar
           </a>
-          <a href="#registro" className="boton boton-primario">
+          <a href="/registro" className="boton boton-primario">
             Registra tu cafetería
           </a>
         </div>
@@ -64,13 +64,13 @@ export const Publico = ({ children, theme, onToggleTheme }) => (
           <h2 className="publico-footer-titulo">Cafeterías</h2>
           <ul>
             <li>
-              <a href="#registro">Registra tu cafetería</a>
+              <a href="/registro">Registra tu cafetería</a>
             </li>
             <li>
-              <a href="#entrar">Entrar al panel</a>
+              <a href="/entrar">Entrar al panel</a>
             </li>
             <li>
-              <a href="#recuperar">Recuperar contraseña</a>
+              <a href="/recuperar">Recuperar contraseña</a>
             </li>
           </ul>
         </div>
@@ -78,10 +78,10 @@ export const Publico = ({ children, theme, onToggleTheme }) => (
           <h2 className="publico-footer-titulo">Legal</h2>
           <ul>
             <li>
-              <a href="#terminos">Términos y condiciones</a>
+              <a href="/terminos">Términos y condiciones</a>
             </li>
             <li>
-              <a href="#privacidad">Aviso de privacidad</a>
+              <a href="/privacidad">Aviso de privacidad</a>
             </li>
           </ul>
         </div>

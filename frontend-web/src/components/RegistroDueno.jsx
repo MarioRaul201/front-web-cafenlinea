@@ -6,7 +6,7 @@ import CampoEscuela from './CampoEscuela'
 import CodigoCorreo from './CodigoCorreo'
 import { datosEscuela, escuelaVacia, validarEscuela } from '../utils/escuela'
 import { IconArrowRight, IconCoffee, IconSend } from './Icons'
-import { PASSWORD_MIN, codigoValido, estadoCampo, validarCuenta } from '../utils/validacion'
+import { AYUDA_PASSWORD, codigoValido, estadoCampo, validarCuenta } from '../utils/validacion'
 import { limpiar } from '../utils/texto'
 import { solicitarCodigoRegistro } from '../services/api'
 
@@ -353,7 +353,7 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
                   value={form.password}
                   onChange={set('password')}
                   autoComplete="new-password"
-                  placeholder={`Mínimo ${PASSWORD_MIN} caracteres`}
+                  placeholder={AYUDA_PASSWORD}
                   {...attrs('password')}
                 />
                 <ErrorCampo id="error-password" mensaje={errores.password} />
@@ -376,11 +376,11 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
             <strong>¿Qué sigue?</strong> Revisaremos tus datos y te contactaremos. Mientras tanto ya puedes
             preparar tu menú y dar de alta a tus vendedores; los alumnos verán tu cafetería cuando la aprobemos.
             Al continuar aceptas los{' '}
-            <a href="#terminos" className="enlace">
+            <a href="/terminos" className="enlace">
               términos y condiciones
             </a>{' '}
             y el{' '}
-            <a href="#privacidad" className="enlace">
+            <a href="/privacidad" className="enlace">
               aviso de privacidad
             </a>
             .

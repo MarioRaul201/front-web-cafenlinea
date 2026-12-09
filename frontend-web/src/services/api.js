@@ -70,13 +70,39 @@ const USUARIO = `id nombre correo rol escuelaId negocioId cafeteriaId fotoPerfil
 
 const CAFETERIA = `id nombre ubicacion activa escuelaId escuela { id nombre ciudad }`
 
-const PEDIDO = `
+const PEDIDO_BASE = `
   id usuarioId cafeteriaId estado notas
   items { productoId nombreProducto cantidad precioUnitario { monto moneda } }
   total { monto moneda }
   tiempoEstimadoMin horaRecogida posicionEnCola creadoEn
-  historial { estado fecha usuarioId }
 `
+// Versión nueva del backend: nombre del cliente y motivo de cada cambio de estado
+const PEDIDO = `${PEDIDO_BASE} cliente { nombre } historial { estado fecha usuarioId motivo }`
+const PEDIDO_ANTERIOR = `${PEDIDO_BASE} historial { estado fecha usuarioId }`
+
+// ---------------------------------------------------------------
+// Compatibilidad con un backend que todavía no tiene los campos nuevos
+// ---------------------------------------------------------------
+// Si el servidor publicado aún no conoce un campo o argumento nuevo, la consulta se
+// repite con la forma anterior y se recuerda, para no volver a intentarlo.
+const sinSoporte = new Set()
+const noLoConoce = (err) =>
+  err.code === 'GRAPHQL_VALIDATION_FAILED' || /Cannot query field|Unknown argument|Unknown type/i.test(err.message)
+
+const conRespaldo = async (clave, nueva, anterior) => {
+  if (!sinSoporte.has(clave)) {
+    try {
+      return await nueva()
+    } catch (err) {
+      if (!noLoConoce(err)) throw err
+      sinSoporte.add(clave)
+    }
+  }
+  return anterior()
+}
+
+/** ¿El backend tiene los campos nuevos de pedidos (cliente y motivo)? Mientras no falle, se asume que sí. */
+export const soportaMotivo = () => !sinSoporte.has('pedido-v2')
 
 const PRODUCTO = `
   id nombre descripcion categoria etiqueta imagenUrl
@@ -147,31 +173,46 @@ export const getEscuelas = async () => {
 // ---------------------------------------------------------------
 // Pedidos activos (PENDIENTE, ACEPTADO, EN_PREPARACION, LISTO) por hora de recogida
 export const getColaCafeteria = async (cafeteriaId) => {
-  const data = await graphqlRequest(
-    `query Cola($cafeteriaId: ID!) { colaCafeteria(cafeteriaId: $cafeteriaId) { ${PEDIDO} } }`,
-    { cafeteriaId },
-  )
+  const consulta = (campos) =>
+    graphqlRequest(`query Cola($cafeteriaId: ID!) { colaCafeteria(cafeteriaId: $cafeteriaId) { ${campos} } }`, {
+      cafeteriaId,
+    })
+  const data = await conRespaldo('pedido-v2', () => consulta(PEDIDO), () => consulta(PEDIDO_ANTERIOR))
   return data.colaCafeteria
 }
 
 // Todos los pedidos de la cafetería, los más nuevos primero
 export const getPedidosCafeteria = async (cafeteriaId) => {
-  const data = await graphqlRequest(
-    `query Pedidos($cafeteriaId: ID!) { pedidosPorCafeteria(cafeteriaId: $cafeteriaId) { ${PEDIDO} } }`,
-    { cafeteriaId },
-  )
+  const consulta = (campos) =>
+    graphqlRequest(
+      `query Pedidos($cafeteriaId: ID!) { pedidosPorCafeteria(cafeteriaId: $cafeteriaId) { ${campos} } }`,
+      { cafeteriaId },
+    )
+  const data = await conRespaldo('pedido-v2', () => consulta(PEDIDO), () => consulta(PEDIDO_ANTERIOR))
   return data.pedidosPorCafeteria
 }
 
-export const actualizarEstadoPedido = async (pedidoId, nuevoEstado, codigoRecogida = null) => {
-  const data = await graphqlRequest(
-    `mutation Estado($pedidoId: ID!, $nuevoEstado: String!, $codigoRecogida: String) {
-      actualizarEstadoPedido(pedidoId: $pedidoId, nuevoEstado: $nuevoEstado, codigoRecogida: $codigoRecogida) {
-        ${PEDIDO}
-      }
-    }`,
-    { pedidoId, nuevoEstado, codigoRecogida },
-  )
+// motivo (opcional): por qué se cancela o no se recogió; le llega al alumno en el aviso
+export const actualizarEstadoPedido = async (pedidoId, nuevoEstado, codigoRecogida = null, motivo = null) => {
+  const nueva = () =>
+    graphqlRequest(
+      `mutation Estado($pedidoId: ID!, $nuevoEstado: String!, $codigoRecogida: String, $motivo: String) {
+        actualizarEstadoPedido(
+          pedidoId: $pedidoId, nuevoEstado: $nuevoEstado, codigoRecogida: $codigoRecogida, motivo: $motivo
+        ) { ${PEDIDO} }
+      }`,
+      { pedidoId, nuevoEstado, codigoRecogida, motivo },
+    )
+  const anterior = () =>
+    graphqlRequest(
+      `mutation Estado($pedidoId: ID!, $nuevoEstado: String!, $codigoRecogida: String) {
+        actualizarEstadoPedido(pedidoId: $pedidoId, nuevoEstado: $nuevoEstado, codigoRecogida: $codigoRecogida) {
+          ${PEDIDO_ANTERIOR}
+        }
+      }`,
+      { pedidoId, nuevoEstado, codigoRecogida },
+    )
+  const data = await conRespaldo('pedido-v2', nueva, anterior)
   return data.actualizarEstadoPedido
 }
 
@@ -388,11 +429,14 @@ export const actualizarFotoPerfil = async (fotoUrl) => {
 // ---------------------------------------------------------------
 // Histórico por cafetería del negocio de la sesión
 export const getResumenNegocio = async () => {
-  const data = await graphqlRequest(
-    `query { resumenNegocio { cafeteriaId nombreCafeteria pedidos entregados cancelados
-      ingresos { monto moneda } ticketPromedio { monto moneda } } }`,
-  )
-  return data.resumenNegocio
+  const consulta = (extra) =>
+    graphqlRequest(
+      `query { resumenNegocio { cafeteriaId nombreCafeteria pedidos entregados cancelados ${extra}
+        ingresos { monto moneda } ticketPromedio { monto moneda } } }`,
+    )
+  // noRecogidos es nuevo en el backend; sin él se cuenta como 0
+  const data = await conRespaldo('resumen-v2', () => consulta('noRecogidos'), () => consulta(''))
+  return data.resumenNegocio.map((r) => ({ noRecogidos: 0, ...r }))
 }
 
 // ---------------------------------------------------------------

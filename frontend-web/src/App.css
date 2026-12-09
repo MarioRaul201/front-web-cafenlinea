@@ -61,6 +61,8 @@
   --st-entregado-fg: #0d3b12;
   --st-cancelado-bg: #ffdad6;
   --st-cancelado-fg: #93000a;
+  --st-norecogido-bg: #eceeec;
+  --st-norecogido-fg: #4a5d66;
 
   --tone-0-bg: #f3e6dc;
   --tone-0-fg: #7c4322;
@@ -174,6 +176,8 @@
   --st-entregado-fg: #c3efc9;
   --st-cancelado-bg: #93000a;
   --st-cancelado-fg: #ffdad6;
+  --st-norecogido-bg: #24363d;
+  --st-norecogido-fg: #a9bbc1;
 
   --tone-0-bg: rgba(196, 120, 66, 0.15);
   --tone-0-fg: #e3a87b;
@@ -973,6 +977,7 @@ textarea.input {
 .estado-badge.estado-listo { background: var(--st-listo-bg); color: var(--st-listo-fg); }
 .estado-badge.estado-entregado { background: var(--st-entregado-bg); color: var(--st-entregado-fg); }
 .estado-badge.estado-cancelado { background: var(--st-cancelado-bg); color: var(--st-cancelado-fg); }
+.estado-badge.estado-no-recogido { background: var(--st-norecogido-bg); color: var(--st-norecogido-fg); }
 
 .vista-sub .estado-badge {
   margin-left: var(--space-2);
@@ -4629,4 +4634,126 @@ button.lateral-usuario:focus-visible {
 .lateral-legal a:hover {
   color: var(--lateral-texto);
   text-decoration: underline;
+}
+
+/* =========================================================
+   Pedidos: alumno, extras, notas por platillo y cierre
+   ========================================================= */
+.pedido-cliente {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-texto);
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.pedido-cliente svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.pedido-producto {
+  display: flex;
+  flex-direction: column;
+}
+
+.pedido-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  font-size: var(--fs-auxiliar);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.pedido-nota-item {
+  font-size: var(--fs-auxiliar);
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.pedido-items-grande li {
+  font-size: 1rem;
+  padding: var(--space-1) 0;
+}
+
+.timeline-motivo {
+  font-size: var(--fs-auxiliar);
+  color: var(--text);
+}
+
+.timeline .estado-no-recogido .timeline-punto {
+  background: var(--st-norecogido-fg);
+}
+
+.boton-cierre {
+  color: var(--text-muted);
+}
+
+.motivo-cierre {
+  border: 0;
+  padding: 0;
+  margin: var(--space-4) 0 0;
+  min-width: 0;
+}
+
+.motivo-cierre legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+
+.motivo-cierre .opciones {
+  margin-bottom: var(--space-2);
+}
+
+button.opcion {
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-auxiliar);
+  font-weight: 500;
+}
+
+button.opcion.is-activa {
+  color: var(--primary);
+}
+
+/* Aviso de pedidos de días anteriores escondidos */
+.aviso-anteriores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--fs-auxiliar);
+}
+
+.aviso-anteriores > svg {
+  color: var(--st-pendiente-linea);
+}
+
+.aviso-anteriores strong {
+  color: var(--text);
+}
+
+.aviso-anteriores-acciones {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.lista-cierre {
+  padding-left: var(--space-5);
+  margin: 0 0 var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }

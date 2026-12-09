@@ -6,7 +6,7 @@ import CampoPassword from '../CampoPassword'
 import CodigoCorreo from '../CodigoCorreo'
 import { IconPlus, IconStore, IconUser } from '../Icons'
 import { getMisVendedores, registrarVendedor, solicitarCodigoRegistro } from '../../services/api'
-import { PASSWORD_MIN, codigoValido, estadoCampo, validarCuenta } from '../../utils/validacion'
+import { AYUDA_PASSWORD, codigoValido, estadoCampo, validarCuenta } from '../../utils/validacion'
 import { limpiar } from '../../utils/texto'
 
 const ERRORES_CODIGO = ['CODIGO_INVALIDO', 'CODIGO_REQUERIDO']
@@ -183,7 +183,7 @@ const FormVendedor = ({ cafeterias, cafeteriaInicial, onClose, onCreado }) => {
                 value={form.password}
                 onChange={set('password')}
                 autoComplete="new-password"
-                placeholder={`Mínimo ${PASSWORD_MIN} caracteres`}
+                placeholder={AYUDA_PASSWORD}
                 {...attrs('password')}
               />
               <ErrorCampo id="error-password" mensaje={errores.password} />

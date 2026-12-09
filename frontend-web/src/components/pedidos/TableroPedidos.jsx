@@ -2,10 +2,102 @@ import { useState } from 'react'
 import PropTypes from 'prop-types'
 import TarjetaPedido from './TarjetaPedido'
 import DetallePedido from './DetallePedido'
-import { IconBell, IconRefresh } from '../Icons'
+import Modal from '../Modal'
+import { IconBell, IconHistory, IconRefresh } from '../Icons'
 import useAhora from '../../hooks/useAhora'
-import { COLUMNAS } from '../../utils/estados'
+import { actualizarEstadoPedido } from '../../services/api'
+import { COLUMNAS, esDeHoy, transicionesDe } from '../../utils/estados'
 import { formatHora } from '../../utils/formato'
+
+const MOTIVO_VIEJO = 'Pedido de un día anterior'
+
+// Cierra de una vez los pedidos de días anteriores: los listos quedan como "no recogidos"
+// (si el backend ya tiene ese estado) y los que nunca se atendieron se cancelan.
+const CerrarAnteriores = ({ anteriores, estados, onClose, onTerminado }) => {
+  const sePuede = (p, estado) => transicionesDe(estados, p.estado).includes(estado)
+  const noRecogidos = anteriores.filter((p) => sePuede(p, 'NO_RECOGIDO'))
+  const cancelables = anteriores.filter((p) => sePuede(p, 'CANCELADO'))
+  const quedan = anteriores.length - noRecogidos.length - cancelables.length
+  const total = noRecogidos.length + cancelables.length
+
+  const [hechos, setHechos] = useState(0)
+  const [trabajando, setTrabajando] = useState(false)
+  const [errores, setErrores] = useState([])
+
+  const cerrar = async () => {
+    setTrabajando(true)
+    const fallas = []
+    const tareas = [
+      ...noRecogidos.map((p) => () => actualizarEstadoPedido(p.id, 'NO_RECOGIDO', null, MOTIVO_VIEJO)),
+      ...cancelables.map((p) => () => actualizarEstadoPedido(p.id, 'CANCELADO', null, MOTIVO_VIEJO)),
+    ]
+    // Uno por uno, para no saturar al servidor
+    for (const tarea of tareas) {
+      try {
+        await tarea()
+      } catch (err) {
+        fallas.push(err.message)
+      }
+      setHechos((n) => n + 1)
+    }
+    setErrores(fallas)
+    setTrabajando(false)
+    if (fallas.length === 0) onTerminado()
+  }
+
+  return (
+    <Modal
+      titulo="Cerrar pedidos de días anteriores"
+      onClose={trabajando ? () => {} : onClose}
+      ancho="sm"
+      pie={
+        <>
+          <button type="button" className="boton boton-secundario" onClick={onClose} disabled={trabajando}>
+            {errores.length > 0 ? 'Cerrar' : 'Volver'}
+          </button>
+          {errores.length === 0 && (
+            <button type="button" className="boton boton-peligro" onClick={cerrar} disabled={trabajando || total === 0}>
+              {trabajando ? `Cerrando ${hechos} de ${total}…` : `Cerrar ${total} ${total === 1 ? 'pedido' : 'pedidos'}`}
+            </button>
+          )}
+        </>
+      }
+    >
+      <ul className="lista-cierre">
+        {noRecogidos.length > 0 && (
+          <li>
+            <strong>{noRecogidos.length}</strong> listos se marcarán como <strong>no recogidos</strong>. Las
+            existencias no se regresan.
+          </li>
+        )}
+        {cancelables.length > 0 && (
+          <li>
+            <strong>{cancelables.length}</strong> que nunca se prepararon se <strong>cancelarán</strong> y sus existencias
+            regresan al inventario.
+          </li>
+        )}
+        {quedan > 0 && (
+          <li className="texto-muted">
+            {quedan} se quedan en el tablero: cámbialos a mano (por ejemplo, márcalos como listos primero).
+          </li>
+        )}
+      </ul>
+      <p className="campo-sub">Cada alumno recibe el aviso con el motivo “{MOTIVO_VIEJO}”. No se puede deshacer.</p>
+      {errores.length > 0 && (
+        <div className="alerta alerta-error" role="alert">
+          No se pudieron cerrar {errores.length}: {errores[0]}
+        </div>
+      )}
+    </Modal>
+  )
+}
+
+CerrarAnteriores.propTypes = {
+  anteriores: PropTypes.arrayOf(PropTypes.object).isRequired,
+  estados: PropTypes.arrayOf(PropTypes.object).isRequired,
+  onClose: PropTypes.func.isRequired,
+  onTerminado: PropTypes.func.isRequired,
+}
 
 const SkeletonPedido = () => (
   <div className="pedido-card is-skeleton" aria-hidden="true">
@@ -19,11 +111,14 @@ const SkeletonPedido = () => (
 export const TableroPedidos = ({ cola, estados, cafeteria, usuarioId, sonido, onToggleSonido }) => {
   const ahora = useAhora(20000)
   const [seleccionado, setSeleccionado] = useState(null)
-  const { pedidos, cargando, error, actualizadoEn, nuevos, nuevosPendientes } = cola
+  // Los pedidos de días anteriores se esconden para que el tablero sea solo el de hoy
+  const [verAnteriores, setVerAnteriores] = useState(false)
+  const [cerrandoAnteriores, setCerrandoAnteriores] = useState(false)
+  const { pedidos: todos, cargando, error, actualizadoEn, nuevos, nuevosPendientes } = cola
 
   // El detalle muestra la versión más reciente que trae el sondeo
   const pedidoAbierto = seleccionado
-    ? pedidos.find((p) => p.id === seleccionado.id) ?? seleccionado
+    ? todos.find((p) => p.id === seleccionado.id) ?? seleccionado
     : null
 
   const abrir = (pedido) => {
@@ -37,6 +132,9 @@ export const TableroPedidos = ({ cola, estados, cafeteria, usuarioId, sonido, on
     setSeleccionado((actual) => (actual?.id === pedido.id ? pedido : actual))
   }
 
+  const hoy = new Date(ahora)
+  const anteriores = todos.filter((p) => !esDeHoy(p, hoy))
+  const pedidos = verAnteriores ? todos : todos.filter((p) => esDeHoy(p, hoy))
   const porEstado = (clave) => pedidos.filter((p) => p.estado === clave)
   const cargaInicial = cargando && actualizadoEn === null
 
@@ -91,6 +189,26 @@ export const TableroPedidos = ({ cola, estados, cafeteria, usuarioId, sonido, on
         </div>
       )}
 
+      {anteriores.length > 0 && (
+        <div className="aviso-anteriores" role="status">
+          <IconHistory size={18} />
+          <span>
+            <strong>
+              {anteriores.length} {anteriores.length === 1 ? 'pedido de un día anterior' : 'pedidos de días anteriores'}
+            </strong>{' '}
+            {verAnteriores ? 'se muestran en el tablero.' : 'no se muestran.'}
+          </span>
+          <div className="aviso-anteriores-acciones">
+            <button type="button" className="boton boton-texto boton-mini" onClick={() => setVerAnteriores((v) => !v)}>
+              {verAnteriores ? 'Ver solo los de hoy' : 'Mostrarlos'}
+            </button>
+            <button type="button" className="boton boton-secundario boton-mini" onClick={() => setCerrandoAnteriores(true)}>
+              Cerrar pedidos viejos
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="tablero">
         {COLUMNAS.map((col) => {
           const lista = porEstado(col.clave)
@@ -127,6 +245,21 @@ export const TableroPedidos = ({ cola, estados, cafeteria, usuarioId, sonido, on
           )
         })}
       </div>
+
+      {cerrandoAnteriores && (
+        <CerrarAnteriores
+          anteriores={anteriores}
+          estados={estados}
+          onClose={() => {
+            setCerrandoAnteriores(false)
+            cola.recargar()
+          }}
+          onTerminado={() => {
+            setCerrandoAnteriores(false)
+            cola.recargar()
+          }}
+        />
+      )}
 
       {pedidoAbierto && (
         <DetallePedido

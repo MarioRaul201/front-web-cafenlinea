@@ -226,11 +226,11 @@ export const Lateral = ({
           </button>
         </div>
         <p className="lateral-legal">
-          <a href="#terminos" onClick={onCerrar}>
+          <a href="/terminos" onClick={onCerrar}>
             Términos
           </a>{' '}
           ·{' '}
-          <a href="#privacidad" onClick={onCerrar}>
+          <a href="/privacidad" onClick={onCerrar}>
             Privacidad
           </a>
         </p>

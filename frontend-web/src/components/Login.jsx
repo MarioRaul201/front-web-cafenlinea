@@ -4,6 +4,7 @@ import { IconArrowLeft, IconBox, IconChart, IconClipboard, IconCoffee, IconStore
 import RegistroDueno from './RegistroDueno'
 import RecuperarPassword from './RecuperarPassword'
 import CampoPassword from './CampoPassword'
+import { navegar } from '../utils/navegacion'
 
 // Cómo funciona el registro de un dueño, para el panel lateral
 const PASOS_REGISTRO = [
@@ -12,9 +13,7 @@ const PASOS_REGISTRO = [
   { titulo: 'Empieza a vender', texto: 'Cuando la aprobemos, los alumnos la verán en la app y podrán pedir.' },
 ]
 
-const ir = (ruta) => {
-  window.location.hash = ruta
-}
+const ir = (ruta) => navegar(ruta)
 
 /**
  * Pantallas de acceso con el panel lateral de la marca.
@@ -58,7 +57,7 @@ export const Login = ({ modo = 'entrar', onLogin, onRegistrar, avisoInicial = nu
   return (
     <div className="login-page">
       <section className="login-aside" aria-hidden="true">
-        <a href="#inicio" className="brand brand-light" tabIndex={-1}>
+        <a href="/" className="brand brand-light" tabIndex={-1}>
           <span className="brand-mark">
             <IconCoffee size={22} />
           </span>
@@ -110,7 +109,7 @@ export const Login = ({ modo = 'entrar', onLogin, onRegistrar, avisoInicial = nu
       </section>
 
       <main className="login-main">
-        <a href="#inicio" className="login-volver con-icono">
+        <a href="/" className="login-volver con-icono">
           <IconArrowLeft size={16} /> Volver al inicio
         </a>
         {modo === 'registro' ? (
@@ -163,7 +162,7 @@ export const Login = ({ modo = 'entrar', onLogin, onRegistrar, avisoInicial = nu
             <label className="campo">
               <span className="campo-label-fila">
                 <span className="campo-label requerido">Contraseña</span>
-                <a href="#recuperar" className="enlace-suave campo-link">
+                <a href="/recuperar" className="enlace-suave campo-link">
                   ¿La olvidaste?
                 </a>
               </span>
@@ -182,7 +181,7 @@ export const Login = ({ modo = 'entrar', onLogin, onRegistrar, avisoInicial = nu
             </button>
             <p className="login-cambio">
               ¿Tienes una cafetería y aún no tienes cuenta?{' '}
-              <a href="#registro" className="boton boton-texto">
+              <a href="/registro" className="boton boton-texto">
                 Regístrala
               </a>
             </p>

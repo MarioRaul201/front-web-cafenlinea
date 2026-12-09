@@ -5,7 +5,7 @@ import ErrorCampo from './ErrorCampo'
 import CampoPassword from './CampoPassword'
 import { IconCamera, IconChat, IconLock, IconMail, IconUser } from './Icons'
 import { actualizarFotoPerfil, actualizarMiNombre, cambiarPassword, subirFotoPerfil } from '../services/api'
-import { PASSWORD_MIN, validarPasswordNueva } from '../utils/validacion'
+import { AYUDA_PASSWORD, validarPasswordNueva } from '../utils/validacion'
 import { limpiar } from '../utils/texto'
 import { CONTACTO, ETIQUETA_ROL } from '../utils/empresa'
 
@@ -166,7 +166,7 @@ export const MiCuenta = ({ usuario, onClose, onActualizado }) => {
               value={pass.nueva}
               onChange={setP('nueva')}
               autoComplete="new-password"
-              placeholder={`Mínimo ${PASSWORD_MIN} caracteres`}
+              placeholder={AYUDA_PASSWORD}
               aria-invalid={erroresPass.nueva ? 'true' : undefined}
             />
             <ErrorCampo id="error-pass-nueva" mensaje={erroresPass.nueva} />
@@ -207,11 +207,11 @@ export const MiCuenta = ({ usuario, onClose, onActualizado }) => {
             </a>
           </div>
           <p className="campo-sub">
-            <a href="#terminos" className="enlace-suave" onClick={onClose}>
+            <a href="/terminos" className="enlace-suave" onClick={onClose}>
               Términos y condiciones
             </a>{' '}
             ·{' '}
-            <a href="#privacidad" className="enlace-suave" onClick={onClose}>
+            <a href="/privacidad" className="enlace-suave" onClick={onClose}>
               Aviso de privacidad
             </a>
           </p>

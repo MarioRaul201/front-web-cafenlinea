@@ -173,7 +173,7 @@ export const Inicio = () => {
               los pedidos ordenados, con su hora de recogida, y administran todo desde este panel.
             </p>
             <div className="hero-acciones">
-              <a href="#registro" className="boton boton-primario boton-grande">
+              <a href="/registro" className="boton boton-primario boton-grande">
                 Registra tu cafetería <IconArrowRight size={18} />
               </a>
               <button type="button" className="boton boton-secundario boton-grande" onClick={() => irASeccion('como-funciona')}>
@@ -246,10 +246,10 @@ export const Inicio = () => {
               </div>
             </div>
             <div className="cta-acciones">
-              <a href="#registro" className="boton boton-claro boton-grande">
+              <a href="/registro" className="boton boton-claro boton-grande">
                 Registra tu cafetería
               </a>
-              <a href="#entrar" className="boton boton-contorno-claro boton-grande">
+              <a href="/entrar" className="boton boton-contorno-claro boton-grande">
                 Ya tengo cuenta
               </a>
             </div>
