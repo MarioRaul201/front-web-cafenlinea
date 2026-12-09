@@ -51,8 +51,8 @@ Cuentas de prueba (contraseña `demo123`):
 | **Historial**: pedidos por periodo y estado, ventas entregadas y la bitácora de cada pedido | ✅ | ✅ |
 | **Productos**: crear y editar platillos, marcar agotado, reponer existencias, productos **listos para entregar** y **extras** (ej. leche de almendra solo en Café) | ✅ | ✅ |
 | **Productos**: cambiar los tiempos de preparación | — | ✅ |
-| **Resumen**: ventas, pedidos, ticket promedio, tiempos, pedidos por hora o por día y lo más vendido (hoy, ayer, 7 o 30 días) | ✅ | ✅ |
-| **Resumen**: histórico de todas sus cafeterías | — | ✅ |
+| **Ventas** de la cafetería: ventas, pedidos, ticket promedio, tiempos, pedidos por hora o por día y lo más vendido (hoy, ayer, 7 o 30 días) | ✅ | ✅ |
+| **Resumen** del negocio: corte acumulado de todas sus cafeterías | — | ✅ |
 | **Cafeterías**: registrar cafeterías nuevas y cambiar entre ellas | — | ✅ |
 | **Vendedores**: dar de alta vendedores (con el código que le llega al vendedor a su correo) | — | ✅ |
 | **Mi cuenta**: foto, nombre y cambiar contraseña | ✅ | ✅ |
@@ -125,7 +125,7 @@ Así la página sabe a dónde pedir los datos. Si algún día el backend cambia 
 - El backend no avisa al instante cuando llega un pedido, así que el panel **pregunta cada 10 segundos** si hay pedidos nuevos.
 - El pedido no trae el nombre del alumno, solo su identificador; el panel muestra los últimos caracteres.
 - La página es de una sola pantalla: la sección va en la dirección después del `#` (`#inicio`, `#entrar`, `#registro`, `#pedidos`, `#resumen`…), así sobrevive a un F5.
-- El **Resumen** se calcula en el navegador con los pedidos de la cafetería, por eso también lo ve el vendedor. El histórico de todas las cafeterías sale del reporte del backend y solo lo ve el dueño.
+- **Ventas** se calcula en el navegador con los pedidos de la cafetería, por eso también la ve el vendedor. El **Resumen** del negocio sale del reporte del backend (acumulado) y solo lo ve el dueño.
 - Si el servidor no tiene configurado el envío de correos, el registro se hace sin código (el backend lo permite en ese caso).
 - El correo y el WhatsApp de soporte están en `src/utils/empresa.js`.
 
@@ -139,10 +139,10 @@ src/
 ├── components/
 │   ├── publico/       → portada, marco de las páginas públicas, términos, privacidad y 404
 │   ├── Login, RegistroDueno, RecuperarPassword, CodigoCorreo → acceso y registro
-│   ├── Topbar, MiCuenta, AvisoNegocio, Modal, Icons, CampoEscuela, CampoPassword
+│   ├── Lateral, MiCuenta, AvisoNegocio, Modal, Icons, CampoEscuela, CampoPassword
 │   ├── pedidos/       → tablero, tarjeta y detalle de pedido, botones de estado, historial
 │   ├── productos/     → lista de productos y formulario para crear/editar
-│   ├── resumen/       → resumen de ventas y su gráfica de barras
+│   ├── resumen/       → resumen del negocio (dueño) y ventas de la cafetería con su gráfica
 │   ├── cafeterias/    → lista de cafeterías y registro de una nueva
 │   ├── vendedores/    → vendedores del dueño y alta de uno nuevo
 │   └── admin/         → negocios, escuelas y monedas (administrador)

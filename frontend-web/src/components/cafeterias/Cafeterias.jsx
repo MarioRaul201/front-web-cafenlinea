@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import Modal from '../Modal'
 import ErrorCampo from '../ErrorCampo'
@@ -115,8 +115,20 @@ FormCafeteria.propTypes = {
   onRegistrada: PropTypes.func.isRequired,
 }
 
-export const Cafeterias = ({ negocio, cafeteriaId, onSelectCafeteria, onRegistrada }) => {
-  const [abierto, setAbierto] = useState(false)
+export const Cafeterias = ({
+  negocio,
+  cafeteriaId,
+  onSelectCafeteria,
+  onRegistrada,
+  abrirRegistro = false,
+  onRegistroAbierto = () => {},
+}) => {
+  // Se abre directo el formulario cuando se llega desde "Registrar cafetería" del resumen
+  const [abierto, setAbierto] = useState(abrirRegistro)
+
+  useEffect(() => {
+    if (abrirRegistro) onRegistroAbierto()
+  }, [abrirRegistro, onRegistroAbierto])
   const [aviso, setAviso] = useState(null)
   const cafeterias = negocio?.cafeterias ?? []
   const estado = ESTADO_NEGOCIO[negocio?.estado] ?? null
@@ -215,6 +227,8 @@ Cafeterias.propTypes = {
   cafeteriaId: PropTypes.string,
   onSelectCafeteria: PropTypes.func.isRequired,
   onRegistrada: PropTypes.func.isRequired,
+  abrirRegistro: PropTypes.bool,
+  onRegistroAbierto: PropTypes.func,
 }
 
 export default Cafeterias

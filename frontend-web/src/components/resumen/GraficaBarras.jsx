@@ -21,8 +21,8 @@ export const GraficaBarras = ({ datos, titulo, unidad = 'pedidos', resaltar = nu
   const [activa, setActiva] = useState(null)
   const marcas = marcasDelEje(Math.max(...datos.map((d) => d.valor), 0))
   const tope = marcas[marcas.length - 1]
-  // Con muchas columnas solo se rotula una de cada N etiquetas
-  const cadaCuanto = datos.length > 16 ? Math.ceil(datos.length / 8) : 1
+  // Con muchas columnas solo se rotula una de cada N, para que no se encimen (máximo 8)
+  const cadaCuanto = Math.max(1, Math.ceil(datos.length / 8))
 
   return (
     <figure className="grafica" aria-label={titulo}>

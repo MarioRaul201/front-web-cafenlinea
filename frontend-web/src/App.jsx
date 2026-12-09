@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import Login from './components/Login'
-import Topbar from './components/Topbar'
+import Lateral from './components/Lateral'
 import AvisoNegocio from './components/AvisoNegocio'
 import MiCuenta from './components/MiCuenta'
 import TableroPedidos from './components/pedidos/TableroPedidos'
@@ -9,6 +9,7 @@ import Productos from './components/productos/Productos'
 import Cafeterias from './components/cafeterias/Cafeterias'
 import Vendedores from './components/vendedores/Vendedores'
 import Resumen from './components/resumen/Resumen'
+import Ventas from './components/resumen/Ventas'
 import Solicitudes from './components/admin/Solicitudes'
 import Escuelas from './components/admin/Escuelas'
 import Monedas from './components/admin/Monedas'
@@ -20,12 +21,14 @@ import useColaPedidos from './hooks/useColaPedidos'
 import * as api from './services/api'
 import './App.css'
 
-// Secciones del panel según el rol (la primera es la de inicio)
+// Secciones del panel según el rol (la primera es la de inicio: el dueño empieza en su resumen)
 const VISTAS_POR_ROL = {
-  VENDEDOR: ['pedidos', 'historial', 'productos', 'resumen'],
-  JEFE: ['pedidos', 'historial', 'productos', 'resumen', 'cafeterias', 'vendedores'],
+  VENDEDOR: ['pedidos', 'historial', 'productos', 'ventas'],
+  JEFE: ['resumen', 'cafeterias', 'vendedores', 'pedidos', 'historial', 'productos', 'ventas'],
   ADMIN_PLATAFORMA: ['negocios', 'escuelas', 'monedas'],
 }
+// Secciones de todo el negocio (no dependen de la cafetería elegida)
+const VISTAS_NEGOCIO = ['resumen', 'cafeterias', 'vendedores']
 const ROLES_PERMITIDOS = Object.keys(VISTAS_POR_ROL)
 
 const RUTAS_ACCESO = ['entrar', 'registro', 'recuperar']
@@ -42,6 +45,7 @@ const TITULOS = {
   historial: 'Historial',
   productos: 'Productos',
   resumen: 'Resumen',
+  ventas: 'Ventas',
   cafeterias: 'Cafeterías',
   vendedores: 'Vendedores',
   negocios: 'Negocios',
@@ -110,6 +114,8 @@ function App() {
   const [theme, setTheme] = useState(temaInicial)
   const [sonido, setSonido] = useState(() => leer(KEYS.sonido) !== 'off')
   const [cuentaAbierta, setCuentaAbierta] = useState(false)
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const [abrirRegistro, setAbrirRegistro] = useState(false)
   const [solicitudesPendientes, setSolicitudesPendientes] = useState(0)
 
   const esAdmin = usuario?.rol === 'ADMIN_PLATAFORMA'
@@ -259,6 +265,14 @@ function App() {
     if (ir) irA(ir)
   }
 
+  const cerrarMenu = useCallback(() => setMenuAbierto(false), [])
+
+  // Desde el resumen: ir a Cafeterías con el formulario de registro abierto
+  const irARegistrarCafeteria = () => {
+    setAbrirRegistro(true)
+    irA('cafeterias')
+  }
+
   const alRegistrarCafeteria = async (nueva) => {
     const actualizado = await api.getMiNegocio().catch(() => null)
     setNegocio((actual) =>
@@ -346,6 +360,16 @@ function App() {
       )
     }
 
+    if (vista === 'resumen') {
+      return (
+        <Resumen
+          negocio={negocio}
+          onAbrirCafeteria={(id) => seleccionarCafeteria(id, 'pedidos')}
+          onRegistrarCafeteria={irARegistrarCafeteria}
+        />
+      )
+    }
+
     if (vista === 'cafeterias') {
       return (
         <Cafeterias
@@ -353,6 +377,8 @@ function App() {
           cafeteriaId={cafeteriaId}
           onSelectCafeteria={seleccionarCafeteria}
           onRegistrada={alRegistrarCafeteria}
+          abrirRegistro={abrirRegistro}
+          onRegistroAbierto={() => setAbrirRegistro(false)}
         />
       )
     }
@@ -387,8 +413,8 @@ function App() {
       return <Productos key={cafeteriaId} cafeteriaId={cafeteriaId} puedeEditarTiempos={esJefe} />
     }
 
-    if (vista === 'resumen' && cafeteria) {
-      return <Resumen key={cafeteriaId} cafeteria={cafeteria} esJefe={esJefe} />
+    if (vista === 'ventas' && cafeteria) {
+      return <Ventas key={cafeteriaId} cafeteria={cafeteria} />
     }
 
     return (
@@ -405,30 +431,37 @@ function App() {
 
   return (
     <div className="app-layout">
-      <Topbar
+      <Lateral
         usuario={usuario}
+        negocio={negocio}
         vistas={vistas}
         vista={esLegal ? null : vista}
         onCambiarVista={irA}
         cafeterias={cafeterias}
         cafeteriaId={cafeteriaId}
-        onSelectCafeteria={(id) => seleccionarCafeteria(id)}
+        // Al cambiar de cafetería desde una sección del negocio, se va a sus pedidos
+        onSelectCafeteria={(id) => seleccionarCafeteria(id, VISTAS_NEGOCIO.includes(vista) ? 'pedidos' : null)}
         insignias={{ pedidos: cola.nuevosPendientes, negocios: solicitudesPendientes }}
         theme={theme}
         onToggleTheme={toggleTheme}
         onAbrirCuenta={() => setCuentaAbierta(true)}
         onLogout={handleLogout}
+        abierta={menuAbierto}
+        onAbrir={() => setMenuAbierto(true)}
+        onCerrar={cerrarMenu}
       />
-      <main className="container-xxl app-body">
-        {esJefe && !esLegal && <AvisoNegocio negocio={negocio} vista={vista} onIr={irA} />}
-        {renderVista()}
+      <main className="app-body">
+        <div className="app-contenido">
+          {esJefe && !esLegal && <AvisoNegocio negocio={negocio} vista={vista} onIr={irA} />}
+          {renderVista()}
+          <footer className="app-footer">
+            <span>© {new Date().getFullYear()} Cafe Online</span>
+            <span>
+              <a href="#terminos">Términos</a> · <a href="#privacidad">Privacidad</a>
+            </span>
+          </footer>
+        </div>
       </main>
-      <footer className="app-footer container-xxl">
-        <span>© {new Date().getFullYear()} Cafe Online</span>
-        <span>
-          <a href="#terminos">Términos</a> · <a href="#privacidad">Privacidad</a>
-        </span>
-      </footer>
       {cuentaAbierta && (
         <MiCuenta
           usuario={usuario}

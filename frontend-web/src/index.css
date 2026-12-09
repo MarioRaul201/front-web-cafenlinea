@@ -4,7 +4,8 @@
    mismas reglas que usaba la app, para que todo se vea igual.
    ========================================================= */
 :root {
-  font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Archivo', system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
   font-weight: 400;
   font-synthesis: none;
