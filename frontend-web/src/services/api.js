@@ -138,7 +138,7 @@ export const getMonedas = async () => {
 }
 
 export const getEscuelas = async () => {
-  const data = await graphqlRequest(`query { catalogoEscuelas { id nombre ciudad } }`)
+  const data = await graphqlRequest(`query { catalogoEscuelas { id clave nombre ciudad } }`)
   return data.catalogoEscuelas
 }
 

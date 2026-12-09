@@ -52,12 +52,12 @@ export const Topbar = ({
   return (
     <header className="topbar sticky-top">
       <div className="container-xxl topbar-inner">
-        <a href="#" className="brand" aria-label="Café Express, panel" onClick={(e) => { e.preventDefault(); onCambiarVista('pedidos') }}>
+        <a href="#" className="brand" aria-label="Cafe Online, panel" onClick={(e) => { e.preventDefault(); onCambiarVista('pedidos') }}>
           <span className="brand-mark">
             <IconCoffee size={22} />
           </span>
           <span className="brand-text">
-            <span className="brand-name">Café Express</span>
+            <span className="brand-name">Cafe Online</span>
             <span className="brand-tag">Panel de cafetería</span>
           </span>
         </a>

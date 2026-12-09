@@ -1,98 +1,115 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import ErrorCampo from './ErrorCampo'
-import { getEscuelas } from '../services/api'
+import CampoPassword from './CampoPassword'
+import CampoEscuela from './CampoEscuela'
+import { datosEscuela, escuelaVacia, validarEscuela } from '../utils/escuela'
+import { IconCoffee, IconSend } from './Icons'
 import { PASSWORD_MIN, estadoCampo, validarCuenta } from '../utils/validacion'
-
-const OTRA = '__otra__'
+import { limpiar } from '../utils/texto'
 
 const vacio = {
+  nombreNegocio: '',
+  nombreCafeteria: '',
+  ubicacion: '',
+  escuela: escuelaVacia,
   nombre: '',
   correo: '',
   password: '',
   confirmar: '',
-  nombreNegocio: '',
-  nombreCafeteria: '',
-  ubicacion: '',
-  escuelaId: '',
-  nombreEscuela: '',
-  ciudadEscuela: '',
 }
 
 const validar = (form) => {
-  const errores = validarCuenta(form)
+  const errores = { ...validarCuenta(form) }
+  if (!form.nombre.trim()) errores.nombre = 'Escribe tu nombre.'
   if (form.confirmar !== form.password) errores.confirmar = 'Las contraseñas no coinciden.'
   if (!form.nombreNegocio.trim()) errores.nombreNegocio = 'Escribe el nombre de tu negocio.'
-  if (!form.nombreCafeteria.trim()) errores.nombreCafeteria = 'Escribe el nombre de tu cafetería.'
-  if (!form.escuelaId) errores.escuelaId = 'Elige la escuela donde está la cafetería.'
-  if (form.escuelaId === OTRA) {
-    if (!form.nombreEscuela.trim()) errores.nombreEscuela = 'Escribe el nombre de la escuela.'
-    if (!form.ciudadEscuela.trim()) errores.ciudadEscuela = 'Escribe la ciudad.'
-  }
+  const escuela = validarEscuela(form.escuela)
+  if (escuela.escuela) errores.escuela = escuela.escuela
+  if (escuela.ciudad) errores.ciudad = escuela.ciudad
   return errores
 }
 
-// Registro público para dueños: crea su cuenta, su negocio y su primera cafetería.
-// Los vendedores no se registran aquí: el dueño les crea la cuenta desde el panel.
+// Registro público para dueños: manda la solicitud de su negocio (queda en revisión),
+// crea su primera cafetería y su cuenta. Los vendedores no se registran aquí: el dueño
+// les crea la cuenta desde el panel.
 export const RegistroDueno = ({ onRegistrar, onVolver }) => {
   const [form, setForm] = useState(vacio)
   const [errores, setErrores] = useState({})
+  const [correoDuplicado, setCorreoDuplicado] = useState(false)
   const [error, setError] = useState(null)
-  const [escuelas, setEscuelas] = useState([])
-  const [cargandoEscuelas, setCargandoEscuelas] = useState(true)
   const [enviando, setEnviando] = useState(false)
+  const [intentos, setIntentos] = useState(0)
+  const formRef = useRef(null)
 
+  // Tras un envío con errores, el cursor va al primer campo que hay que corregir
   useEffect(() => {
-    getEscuelas()
-      .then((lista) => {
-        setEscuelas(lista)
-        setForm((f) => ({ ...f, escuelaId: f.escuelaId || lista[0]?.id || OTRA }))
-      })
-      .catch(() => setForm((f) => ({ ...f, escuelaId: f.escuelaId || OTRA })))
-      .finally(() => setCargandoEscuelas(false))
-  }, [])
+    if (intentos === 0) return
+    formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
+  }, [intentos])
+
+  const quitarError = (...campos) =>
+    setErrores((e) => (campos.some((c) => e[c]) ? { ...e, ...Object.fromEntries(campos.map((c) => [c, undefined])) } : e))
 
   const set = (campo) => (event) => {
     const { value } = event.target
     setForm((f) => ({ ...f, [campo]: value }))
-    setErrores((e) => (e[campo] ? { ...e, [campo]: undefined } : e))
+    quitarError(campo)
+    if (campo === 'correo') setCorreoDuplicado(false)
   }
 
-  const esOtra = form.escuelaId === OTRA
+  const cambiarEscuela = (cambio) => {
+    setForm((f) => ({ ...f, escuela: cambio(f.escuela) }))
+    quitarError('escuela', 'ciudad')
+  }
+
   const attrs = (campo) => estadoCampo(errores, campo)
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     const encontrados = validar(form)
     setErrores(encontrados)
+    setCorreoDuplicado(false)
     setError(null)
-    if (Object.keys(encontrados).length > 0) return
+    if (Object.values(encontrados).some(Boolean)) {
+      setIntentos((n) => n + 1)
+      return
+    }
 
+    const nombreNegocio = limpiar(form.nombreNegocio)
     setEnviando(true)
     try {
       await onRegistrar({
-        dueno: { nombre: form.nombre.trim(), correo: form.correo.trim(), password: form.password },
-        nombreNegocio: form.nombreNegocio.trim(),
-        nombreCafeteria: form.nombreCafeteria.trim(),
-        ubicacion: form.ubicacion.trim(),
-        ...(esOtra
-          ? { nombreEscuela: form.nombreEscuela.trim(), ciudadEscuela: form.ciudadEscuela.trim() }
-          : { escuelaId: form.escuelaId }),
+        dueno: { nombre: limpiar(form.nombre), correo: form.correo.trim(), password: form.password },
+        nombreNegocio,
+        // Si no escribe otro nombre, la cafetería se llama como el negocio
+        nombreCafeteria: limpiar(form.nombreCafeteria) || nombreNegocio,
+        ubicacion: limpiar(form.ubicacion),
+        ...datosEscuela(form.escuela),
       })
     } catch (err) {
-      setError(err.message)
+      if (err.code === 'CORREO_DUPLICADO') {
+        setCorreoDuplicado(true)
+        setErrores((e) => ({ ...e, correo: 'duplicado' }))
+        setIntentos((n) => n + 1)
+      } else {
+        setError(err.message)
+      }
       setEnviando(false)
     }
   }
 
   return (
-    <form className="login-card registro-card" onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} className="login-card registro-card" onSubmit={handleSubmit} noValidate>
+      <div className="brand login-brand-mobile">
+        <span className="brand-mark">
+          <IconCoffee size={22} />
+        </span>
+        <span className="brand-name">Cafe Online</span>
+      </div>
       <h2 className="login-title">Registra tu cafetería</h2>
       <p className="login-sub">
-        Crea tu cuenta de dueño. Después podrás dar de alta a tus vendedores desde el panel.
-      </p>
-      <p className="nota-requeridos">
-        Los campos con <span className="requerido" aria-hidden="true" /> son obligatorios.
+        Recibe pedidos de los alumnos desde la app. Revisamos cada solicitud antes de publicar la cafetería.
       </p>
 
       {error && (
@@ -102,17 +119,75 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
       )}
 
       <fieldset className="registro-seccion">
-        <legend className="registro-legend">Tus datos</legend>
+        <legend className="registro-legend">
+          <span className="registro-paso" aria-hidden="true">
+            1
+          </span>
+          Tu cafetería
+        </legend>
+        <div className="form-grid">
+          <label className="campo">
+            <span className="campo-label requerido">Nombre del negocio</span>
+            <input
+              className="input"
+              value={form.nombreNegocio}
+              onChange={set('nombreNegocio')}
+              placeholder="Ej. Café Latosos"
+              autoComplete="organization"
+              autoFocus
+              {...attrs('nombreNegocio')}
+            />
+            <ErrorCampo id="error-nombreNegocio" mensaje={errores.nombreNegocio} />
+          </label>
+          <label className="campo">
+            <span className="campo-label">Nombre de la cafetería</span>
+            <input
+              className="input"
+              value={form.nombreCafeteria}
+              onChange={set('nombreCafeteria')}
+              placeholder={limpiar(form.nombreNegocio) || 'Ej. Latosos Biblioteca'}
+              aria-describedby="ayuda-nombreCafeteria"
+            />
+            <span id="ayuda-nombreCafeteria" className="campo-sub">
+              Como la verán los alumnos. Si lo dejas vacío, usamos el del negocio.
+            </span>
+          </label>
+
+          <CampoEscuela
+            valor={form.escuela}
+            onChange={cambiarEscuela}
+            errores={{ escuela: errores.escuela, ciudad: errores.ciudad }}
+            etiqueta="Escuela donde está"
+          />
+
+          <label className="campo campo-ancho">
+            <span className="campo-label">Ubicación en el campus</span>
+            <input
+              className="input"
+              value={form.ubicacion}
+              onChange={set('ubicacion')}
+              placeholder="Ej. Edificio B, planta baja"
+            />
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset className="registro-seccion">
+        <legend className="registro-legend">
+          <span className="registro-paso" aria-hidden="true">
+            2
+          </span>
+          Tu cuenta de dueño
+        </legend>
         <div className="form-grid">
           <label className="campo campo-ancho">
-            <span className="campo-label requerido">Nombre completo</span>
+            <span className="campo-label requerido">Tu nombre</span>
             <input
               className="input"
               value={form.nombre}
               onChange={set('nombre')}
               autoComplete="name"
               placeholder="Ej. Ana López"
-              autoFocus
               {...attrs('nombre')}
             />
             <ErrorCampo id="error-nombre" mensaje={errores.nombre} />
@@ -128,13 +203,20 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
               placeholder="correo@ejemplo.com"
               {...attrs('correo')}
             />
-            <ErrorCampo id="error-correo" mensaje={errores.correo} />
+            {correoDuplicado ? (
+              <span id="error-correo" className="campo-error" role="alert">
+                Este correo ya tiene una cuenta.{' '}
+                <button type="button" className="enlace" onClick={() => onVolver(form.correo.trim())}>
+                  Inicia sesión con él
+                </button>
+              </span>
+            ) : (
+              <ErrorCampo id="error-correo" mensaje={errores.correo} />
+            )}
           </label>
           <label className="campo">
             <span className="campo-label requerido">Contraseña</span>
-            <input
-              type="password"
-              className="input"
+            <CampoPassword
               value={form.password}
               onChange={set('password')}
               autoComplete="new-password"
@@ -145,13 +227,11 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
           </label>
           <label className="campo">
             <span className="campo-label requerido">Confirma la contraseña</span>
-            <input
-              type="password"
-              className="input"
+            <CampoPassword
               value={form.confirmar}
               onChange={set('confirmar')}
               autoComplete="new-password"
-              placeholder="Repite la contraseña"
+              placeholder="Repítela"
               {...attrs('confirmar')}
             />
             <ErrorCampo id="error-confirmar" mensaje={errores.confirmar} />
@@ -159,87 +239,23 @@ export const RegistroDueno = ({ onRegistrar, onVolver }) => {
         </div>
       </fieldset>
 
-      <fieldset className="registro-seccion">
-        <legend className="registro-legend">Tu cafetería</legend>
-        <div className="form-grid">
-          <label className="campo">
-            <span className="campo-label requerido">Nombre del negocio</span>
-            <input
-              className="input"
-              value={form.nombreNegocio}
-              onChange={set('nombreNegocio')}
-              placeholder="Ej. Latosos"
-              {...attrs('nombreNegocio')}
-            />
-            <ErrorCampo id="error-nombreNegocio" mensaje={errores.nombreNegocio} />
-          </label>
-          <label className="campo">
-            <span className="campo-label requerido">Nombre de la cafetería</span>
-            <input
-              className="input"
-              value={form.nombreCafeteria}
-              onChange={set('nombreCafeteria')}
-              placeholder="Ej. Latosos Biblioteca"
-              {...attrs('nombreCafeteria')}
-            />
-            <ErrorCampo id="error-nombreCafeteria" mensaje={errores.nombreCafeteria} />
-          </label>
-          <label className="campo campo-ancho">
-            <span className="campo-label">Ubicación en el campus</span>
-            <input
-              className="input"
-              value={form.ubicacion}
-              onChange={set('ubicacion')}
-              placeholder="Ej. Edificio B, planta baja"
-            />
-          </label>
-          <label className="campo campo-ancho">
-            <span className="campo-label requerido">Escuela</span>
-            <select
-              className="input"
-              value={form.escuelaId}
-              onChange={set('escuelaId')}
-              disabled={cargandoEscuelas}
-              {...attrs('escuelaId')}
-            >
-              {cargandoEscuelas && <option value="">Cargando escuelas…</option>}
-              {escuelas.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.nombre} · {e.ciudad}
-                </option>
-              ))}
-              {!cargandoEscuelas && <option value={OTRA}>Otra escuela (no está en la lista)</option>}
-            </select>
-            <ErrorCampo id="error-escuelaId" mensaje={errores.escuelaId} />
-          </label>
-          {esOtra && (
-            <>
-              <label className="campo">
-                <span className="campo-label requerido">Nombre de la escuela</span>
-                <input className="input" value={form.nombreEscuela} onChange={set('nombreEscuela')} {...attrs('nombreEscuela')} />
-                <ErrorCampo id="error-nombreEscuela" mensaje={errores.nombreEscuela} />
-              </label>
-              <label className="campo">
-                <span className="campo-label requerido">Ciudad</span>
-                <input className="input" value={form.ciudadEscuela} onChange={set('ciudadEscuela')} {...attrs('ciudadEscuela')} />
-                <ErrorCampo id="error-ciudadEscuela" mensaje={errores.ciudadEscuela} />
-              </label>
-            </>
-          )}
-        </div>
-      </fieldset>
-
-      <div className="alerta alerta-info">
-        Tu negocio quedará en revisión. Puedes preparar tu menú desde ya, pero los alumnos verán tu
-        cafetería en la app cuando la plataforma la apruebe.
+      <div className="registro-nota">
+        <strong>¿Qué sigue?</strong> Revisaremos tus datos y te contactaremos. Mientras tanto ya puedes
+        preparar tu menú y dar de alta a tus vendedores; los alumnos verán tu cafetería cuando la aprobemos.
       </div>
 
       <button type="submit" className="boton boton-primario boton-bloque" disabled={enviando}>
-        {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
+        {enviando ? (
+          'Enviando solicitud…'
+        ) : (
+          <>
+            <IconSend size={17} /> Enviar solicitud
+          </>
+        )}
       </button>
       <p className="login-cambio">
         ¿Ya tienes cuenta?{' '}
-        <button type="button" className="boton boton-texto" onClick={onVolver}>
+        <button type="button" className="boton boton-texto" onClick={() => onVolver()}>
           Inicia sesión
         </button>
       </p>

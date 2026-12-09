@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import Modal from '../Modal'
 import ErrorCampo from '../ErrorCampo'
+import CampoPassword from '../CampoPassword'
 import { IconPlus, IconStore, IconUser } from '../Icons'
 import { getMisVendedores, registrarVendedor } from '../../services/api'
 import { PASSWORD_MIN, estadoCampo, validarCuenta } from '../../utils/validacion'
@@ -91,9 +92,7 @@ const FormVendedor = ({ cafeterias, cafeteriaInicial, onClose, onCreado }) => {
 
         <label className="campo">
           <span className="campo-label requerido">Contraseña</span>
-          <input
-            type="password"
-            className="input"
+          <CampoPassword
             value={form.password}
             onChange={set('password')}
             autoComplete="new-password"

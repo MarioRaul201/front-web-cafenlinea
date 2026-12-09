@@ -1,6 +1,6 @@
-# Café Express · Panel de cafetería
+# Cafe Online · Panel de cafetería
 
-Café Express permite pedir comida en la cafetería de la escuela **sin hacer fila**: el cliente pide desde la **app móvil** y pasa a recogerlo cuando está listo.
+Cafe Online permite pedir comida en la cafetería de la escuela **sin hacer fila**: el cliente pide desde la **app móvil** y pasa a recogerlo cuando está listo.
 
 Este repositorio es el **panel web para el personal de la cafetería** (vendedores y dueños). Aquí llegan los pedidos que hacen los clientes desde la app, se preparan, se entregan y se mantiene el menú al día. Los datos (pedidos, productos, cafeterías) vienen de otro programa llamado **backend** (repo `Basededatosavanzadas`). El panel le pide la información y el backend se la manda.
 

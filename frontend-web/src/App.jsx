@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Login from './components/Login'
 import Topbar from './components/Topbar'
+import AvisoNegocio from './components/AvisoNegocio'
 import TableroPedidos from './components/pedidos/TableroPedidos'
 import Historial from './components/pedidos/Historial'
 import Productos from './components/productos/Productos'
@@ -114,11 +115,12 @@ function App() {
     entrar(sesion.token, sesion.usuario)
   }
 
-  // Registro de un dueño nuevo: el backend devuelve la sesión ya iniciada
+  // Registro de un dueño nuevo: el backend devuelve la sesión ya iniciada.
+  // Mientras revisan su negocio no hay pedidos, así que empieza por armar su menú.
   const handleRegistro = async (datos) => {
     const { sesion } = await api.registrarMiCafeteria(datos)
     api.setToken(sesion.token)
-    setVista('pedidos')
+    setVista('productos')
     entrar(sesion.token, sesion.usuario)
   }
 
@@ -183,10 +185,10 @@ function App() {
     const n = cola.nuevosPendientes
     document.title =
       fase !== 'dentro'
-        ? 'Café Express · Panel'
+        ? 'Cafe Online · Panel'
         : n > 0
-          ? `(${n}) ${n === 1 ? 'Pedido nuevo' : 'Pedidos nuevos'} · Café Express`
-          : 'Pedidos · Café Express'
+          ? `(${n}) ${n === 1 ? 'Pedido nuevo' : 'Pedidos nuevos'} · Cafe Online`
+          : 'Pedidos · Cafe Online'
   }, [cola.nuevosPendientes, fase])
 
   const seleccionarCafeteria = (id, irA = null) => {
@@ -311,7 +313,10 @@ function App() {
         onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
         onLogout={handleLogout}
       />
-      <main className="container-xxl app-body">{renderVista()}</main>
+      <main className="container-xxl app-body">
+        {esJefe && <AvisoNegocio negocio={negocio} vista={vistaActual} onIr={setVista} />}
+        {renderVista()}
+      </main>
     </div>
   )
 }
