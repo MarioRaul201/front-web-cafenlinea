@@ -19,6 +19,7 @@ import Legal from './components/publico/Legal'
 import NoEncontrado from './components/publico/NoEncontrado'
 import useColaPedidos from './hooks/useColaPedidos'
 import * as api from './services/api'
+import { EVENTO_RUTA, interceptarEnlaces, migrarRutaConHash, navegar, rutaActual } from './utils/navegacion'
 import './App.css'
 
 // Secciones del panel según el rol (la primera es la de inicio: el dueño empieza en su resumen)
@@ -33,8 +34,12 @@ const ROLES_PERMITIDOS = Object.keys(VISTAS_POR_ROL)
 
 const RUTAS_ACCESO = ['entrar', 'registro', 'recuperar']
 const RUTAS_LEGALES = ['terminos', 'privacidad']
+const RUTAS_PANEL = [...new Set(Object.values(VISTAS_POR_ROL).flat())]
+// Todo lo que existe: lo demás es "página no encontrada"
+const RUTAS_CONOCIDAS = ['', 'inicio', ...RUTAS_ACCESO, ...RUTAS_LEGALES, ...RUTAS_PANEL]
 
 const TITULOS = {
+  '': 'Cafe Online · Pide en la cafetería de tu escuela sin hacer fila',
   inicio: 'Cafe Online · Pide en la cafetería de tu escuela sin hacer fila',
   entrar: 'Inicia sesión · Cafe Online',
   registro: 'Registra tu cafetería · Cafe Online',
@@ -78,17 +83,9 @@ const guardar = (clave, valor) => {
   }
 }
 
-// La ruta vive en el hash (#inicio, #entrar, #pedidos…) para que sobreviva a un F5
-const rutaDelHash = () => window.location.hash.replace('#', '')
-const irA = (ruta) => {
-  if (rutaDelHash() !== ruta) window.location.hash = ruta
-}
-const reemplazarRuta = (ruta) => {
-  if (rutaDelHash() !== ruta) window.history.replaceState(null, '', `#${ruta}`)
-}
-
-// Cualquier dirección que no sea la raíz no existe (el sitio es de una sola página)
-const esRutaDesconocida = () => !['/', '/index.html', ''].includes(window.location.pathname)
+// La ruta vive en la dirección (/pedidos, /registro…) para que sobreviva a un F5
+const irA = (ruta) => navegar(ruta)
+const reemplazarRuta = (ruta) => navegar(ruta, { reemplazar: true })
 
 const temaInicial = () => {
   const guardado = leer(KEYS.tema)
@@ -110,7 +107,10 @@ function App() {
   const [reintento, setReintento] = useState(0)
 
   // Interfaz
-  const [ruta, setRuta] = useState(rutaDelHash)
+  const [ruta, setRuta] = useState(() => {
+    migrarRutaConHash()
+    return rutaActual()
+  })
   const [theme, setTheme] = useState(temaInicial)
   const [sonido, setSonido] = useState(() => leer(KEYS.sonido) !== 'off')
   const [cuentaAbierta, setCuentaAbierta] = useState(false)
@@ -121,10 +121,17 @@ function App() {
   const esAdmin = usuario?.rol === 'ADMIN_PLATAFORMA'
   const cola = useColaPedidos(fase === 'dentro' && !esAdmin ? cafeteriaId : null, { sonido })
 
+  // Atrás/adelante del navegador, cambios de ruta internos y enlaces a /…
   useEffect(() => {
-    const alCambiar = () => setRuta(rutaDelHash())
-    window.addEventListener('hashchange', alCambiar)
-    return () => window.removeEventListener('hashchange', alCambiar)
+    const alCambiar = () => setRuta(rutaActual())
+    window.addEventListener('popstate', alCambiar)
+    window.addEventListener(EVENTO_RUTA, alCambiar)
+    document.addEventListener('click', interceptarEnlaces)
+    return () => {
+      window.removeEventListener('popstate', alCambiar)
+      window.removeEventListener(EVENTO_RUTA, alCambiar)
+      document.removeEventListener('click', interceptarEnlaces)
+    }
   }, [])
 
   const cerrarSesionLocal = useCallback((mensaje = null) => {
@@ -239,21 +246,24 @@ function App() {
   const vista = vistas.includes(ruta) ? ruta : vistas[0]
 
   useEffect(() => {
-    if (fase === 'dentro' && vista && !esLegal && ruta !== vista) {
-      reemplazarRuta(vista)
-      setRuta(vista)
-    }
+    if (fase === 'dentro' && vista && !esLegal && ruta !== vista) reemplazarRuta(vista)
   }, [fase, vista, ruta, esLegal])
 
   // Título de la pestaña; con pedidos nuevos se ven aunque estés en otra pestaña
   useEffect(() => {
     const n = cola.nuevosPendientes
     if (fase !== 'dentro') {
-      document.title = TITULOS[ruta] ?? TITULOS.inicio
+      document.title = !RUTAS_CONOCIDAS.includes(ruta)
+        ? 'Página no encontrada · Cafe Online'
+        : RUTAS_PANEL.includes(ruta)
+          ? TITULOS.entrar
+          : TITULOS[ruta] ?? TITULOS.inicio
     } else if (n > 0) {
       document.title = `(${n}) ${n === 1 ? 'Pedido nuevo' : 'Pedidos nuevos'} · Cafe Online`
+    } else if (esLegal) {
+      document.title = TITULOS[ruta]
     } else {
-      document.title = `${TITULOS[esLegal ? ruta : vista] ?? 'Panel'} · Cafe Online`
+      document.title = `${TITULOS[vista] ?? 'Panel'} · Cafe Online`
     }
   }, [cola.nuevosPendientes, fase, ruta, vista, esLegal])
 
@@ -293,7 +303,7 @@ function App() {
 
   // Páginas públicas: portada, acceso y legales
   if (fase === 'fuera' || !usuario) {
-    if (esRutaDesconocida()) {
+    if (!RUTAS_CONOCIDAS.includes(ruta)) {
       return (
         <Publico theme={theme} onToggleTheme={toggleTheme}>
           <NoEncontrado />
@@ -307,9 +317,8 @@ function App() {
         </Publico>
       )
     }
-    // Una sección del panel guardada en favoritos (#pedidos…) lleva a iniciar sesión
-    const esDelPanel = Object.values(VISTAS_POR_ROL).some((lista) => lista.includes(ruta))
-    if (RUTAS_ACCESO.includes(ruta) || esDelPanel) {
+    // Una sección del panel guardada en favoritos (/pedidos…) lleva a iniciar sesión
+    if (RUTAS_ACCESO.includes(ruta) || RUTAS_PANEL.includes(ruta)) {
       return (
         <Login
           modo={RUTAS_ACCESO.includes(ruta) ? ruta : 'entrar'}
@@ -457,7 +466,7 @@ function App() {
           <footer className="app-footer">
             <span>© {new Date().getFullYear()} Cafe Online</span>
             <span>
-              <a href="#terminos">Términos</a> · <a href="#privacidad">Privacidad</a>
+              <a href="/terminos">Términos</a> · <a href="/privacidad">Privacidad</a>
             </span>
           </footer>
         </div>

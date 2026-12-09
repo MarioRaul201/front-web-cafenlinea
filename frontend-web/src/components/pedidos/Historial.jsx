@@ -77,6 +77,7 @@ export const Historial = ({ cafeteriaId, estados, usuarioId }) => {
         texto.length === 0 ||
         p.id.toLowerCase().endsWith(texto) ||
         p.items.some((i) => i.nombreProducto.toLowerCase().includes(texto)) ||
+        p.cliente?.nombre?.toLowerCase().includes(texto) ||
         p.notas?.toLowerCase().includes(texto)
       return okEstado && okTexto
     })
@@ -162,7 +163,7 @@ export const Historial = ({ cafeteriaId, estados, usuarioId }) => {
           <input
             type="search"
             className="input"
-            placeholder="Folio, producto o nota…"
+            placeholder="Folio, alumno, producto o nota…"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             aria-label="Buscar pedidos"
@@ -196,6 +197,7 @@ export const Historial = ({ cafeteriaId, estados, usuarioId }) => {
               <tr>
                 <th scope="col">Folio</th>
                 <th scope="col">Fecha</th>
+                <th scope="col">Alumno</th>
                 <th scope="col">Compra</th>
                 <th scope="col">Estado</th>
                 <th scope="col" className="num">
@@ -214,6 +216,7 @@ export const Historial = ({ cafeteriaId, estados, usuarioId }) => {
                       </button>
                     </td>
                     <td className="nowrap">{formatFechaHora(p.creadoEn)}</td>
+                    <td>{p.cliente?.nombre ?? <span className="texto-muted mono">{p.usuarioId.slice(-6).toUpperCase()}</span>}</td>
                     <td className="celda-compra">
                       <span className="texto-muted">
                         {piezas} {piezas === 1 ? 'pieza' : 'piezas'}:

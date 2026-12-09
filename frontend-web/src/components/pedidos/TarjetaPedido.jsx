@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types'
 import AccionesPedido from './AccionesPedido'
-import { IconClock, IconNote } from '../Icons'
+import ItemsPedido from './ItemsPedido'
+import { IconClock, IconUser } from '../Icons'
 import { formatHora, formatPrice, folio, haceCuanto, minutosHasta } from '../../utils/formato'
 import { totalPiezas } from '../../utils/estados'
 
@@ -31,7 +32,7 @@ export const TarjetaPedido = ({ pedido, estados, ahora, esNuevo = false, onAbrir
         type="button"
         className="pedido-card-main"
         onClick={() => onAbrir(pedido)}
-        aria-label={`Pedido ${folio(pedido.id)}, recoge ${formatHora(pedido.horaRecogida)}. Ver detalle`}
+        aria-label={`Pedido ${folio(pedido.id)}${pedido.cliente?.nombre ? ` de ${pedido.cliente.nombre}` : ''}, recoge ${formatHora(pedido.horaRecogida)}. Ver detalle`}
       >
         <div className="comanda-cabeza">
           <span className="comanda-recoge">
@@ -46,27 +47,20 @@ export const TarjetaPedido = ({ pedido, estados, ahora, esNuevo = false, onAbrir
           {cuenta && <span className={`cuenta cuenta-${cuenta.tono}`}>{cuenta.texto}</span>}
         </div>
 
+        {pedido.cliente?.nombre && (
+          <p className="pedido-cliente">
+            <IconUser size={14} />
+            <span>{pedido.cliente.nombre}</span>
+          </p>
+        )}
+
         <div className="pedido-card-top">
           <span className="pedido-folio">{folio(pedido.id)}</span>
           {esNuevo && <span className="sello-nuevo">Nuevo</span>}
           <span className="pedido-hace">{haceCuanto(pedido.creadoEn, ahora)}</span>
         </div>
 
-        <ul className="pedido-items">
-          {pedido.items.map((item, i) => (
-            <li key={`${item.productoId}-${i}`}>
-              <span className="pedido-cantidad">{item.cantidad}×</span>
-              <span className="pedido-producto">{item.nombreProducto}</span>
-            </li>
-          ))}
-        </ul>
-
-        {pedido.notas?.trim() && (
-          <p className="pedido-notas">
-            <IconNote size={14} />
-            <span>{pedido.notas}</span>
-          </p>
-        )}
+        <ItemsPedido pedido={pedido} />
 
         <div className="pedido-card-foot">
           <span className="texto-muted">
@@ -90,6 +84,7 @@ TarjetaPedido.propTypes = {
     items: PropTypes.arrayOf(PropTypes.object).isRequired,
     total: PropTypes.shape({ monto: PropTypes.number, moneda: PropTypes.string }).isRequired,
     notas: PropTypes.string,
+    cliente: PropTypes.shape({ nombre: PropTypes.string }),
     horaRecogida: PropTypes.string,
     creadoEn: PropTypes.string,
   }).isRequired,

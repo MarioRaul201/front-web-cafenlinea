@@ -5,7 +5,7 @@ import CampoPassword from './CampoPassword'
 import CodigoCorreo from './CodigoCorreo'
 import { IconCoffee } from './Icons'
 import { restablecerPassword, solicitarRecuperacionPassword } from '../services/api'
-import { PASSWORD_MIN, codigoValido, correoValido, validarPasswordNueva } from '../utils/validacion'
+import { AYUDA_PASSWORD, codigoValido, correoValido, validarPasswordNueva } from '../utils/validacion'
 
 // "¿Olvidaste tu contraseña?": se pide un código al correo y con él se pone una nueva
 export const RecuperarPassword = ({ correoInicial = '', onListo, onVolver }) => {
@@ -140,7 +140,7 @@ export const RecuperarPassword = ({ correoInicial = '', onListo, onVolver }) => 
                 setErrores((er) => ({ ...er, nueva: undefined }))
               }}
               autoComplete="new-password"
-              placeholder={`Mínimo ${PASSWORD_MIN} caracteres`}
+              placeholder={AYUDA_PASSWORD}
               aria-invalid={errores.nueva ? 'true' : undefined}
             />
             <ErrorCampo id="error-nueva-rec" mensaje={errores.nueva} />

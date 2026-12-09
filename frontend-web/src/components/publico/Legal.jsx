@@ -61,7 +61,7 @@ const DOCUMENTOS = {
       ],
       [
         'Con quién se comparten',
-        'La cafetería donde se pide ve los pedidos y sus notas, pero no el código de recogida hasta que el alumno se lo muestra. También los procesan los servicios de nube que hacen funcionar la plataforma (servidor y bases de datos, Cloudinary para imágenes y Firebase para notificaciones). No vendemos ni rentamos tus datos.',
+        'La cafetería donde se pide ve el nombre del alumno, sus pedidos y sus notas (para llamarlo al entregar), pero no el código de recogida hasta que el alumno se lo muestra. También los procesan los servicios de nube que hacen funcionar la plataforma (servidor y bases de datos, Cloudinary para imágenes y Firebase para notificaciones). No vendemos ni rentamos tus datos.',
       ],
       [
         'Almacenamiento y seguridad',
@@ -92,10 +92,10 @@ export const Legal = ({ documento }) => {
       </h1>
       <p className="texto-muted">Última actualización: {doc.fecha}</p>
       <nav className="legal-tabs" aria-label="Documentos legales">
-        <a href="#terminos" aria-current={documento === 'terminos' ? 'page' : undefined}>
+        <a href="/terminos" aria-current={documento === 'terminos' ? 'page' : undefined}>
           Términos y condiciones
         </a>
-        <a href="#privacidad" aria-current={documento === 'privacidad' ? 'page' : undefined}>
+        <a href="/privacidad" aria-current={documento === 'privacidad' ? 'page' : undefined}>
           Aviso de privacidad
         </a>
       </nav>

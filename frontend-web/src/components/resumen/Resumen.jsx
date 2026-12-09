@@ -60,6 +60,7 @@ export const Resumen = ({ negocio, onAbrirCafeteria, onRegistrarCafeteria }) => 
       pedidos: r?.pedidos ?? 0,
       entregados: r?.entregados ?? 0,
       cancelados: r?.cancelados ?? 0,
+      noRecogidos: r?.noRecogidos ?? 0,
       ingresos: r?.ingresos ?? null,
       ticketPromedio: r?.ticketPromedio ?? null,
       tiempos: datos?.tiempos[cafe.id] ?? null,
@@ -72,12 +73,14 @@ export const Resumen = ({ negocio, onAbrirCafeteria, onRegistrarCafeteria }) => 
       pedidos: acc.pedidos + f.pedidos,
       entregados: acc.entregados + f.entregados,
       cancelados: acc.cancelados + f.cancelados,
+      noRecogidos: acc.noRecogidos + f.noRecogidos,
     }),
-    { pedidos: 0, entregados: 0, cancelados: 0 },
+    { pedidos: 0, entregados: 0, cancelados: 0, noRecogidos: 0 },
   )
   const ingresos = Object.entries(sumarPorMoneda(filas, 'ingresos'))
   const visibles = cafeterias.filter((c) => c.activa).length
-  const enCurso = total.pedidos - total.entregados - total.cancelados
+  // Los no recogidos ya se cerraron: no cuentan como en curso
+  const enCurso = total.pedidos - total.entregados - total.cancelados - total.noRecogidos
 
   return (
     <section className="vista" aria-labelledby="titulo-resumen">
@@ -144,6 +147,15 @@ export const Resumen = ({ negocio, onAbrirCafeteria, onRegistrarCafeteria }) => 
                 {total.pedidos > 0 && <small>{porcentaje(total.cancelados, total.pedidos)} %</small>}
               </dd>
             </div>
+            {total.noRecogidos > 0 && (
+              <div>
+                <dt>No recogidos</dt>
+                <dd>
+                  {total.noRecogidos.toLocaleString('es-MX')}
+                  <small>{porcentaje(total.noRecogidos, total.pedidos)} %</small>
+                </dd>
+              </div>
+            )}
             {enCurso > 0 && (
               <div>
                 <dt>En curso</dt>

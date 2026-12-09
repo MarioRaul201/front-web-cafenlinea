@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types'
 import Modal from '../Modal'
 import AccionesPedido from './AccionesPedido'
-import { IconNote } from '../Icons'
+import ItemsPedido from './ItemsPedido'
 import { claseEstado, nombreEstado, totalPiezas } from '../../utils/estados'
 import { folio, formatFechaHora, formatHora, formatPrice } from '../../utils/formato'
 
@@ -9,7 +9,7 @@ import { folio, formatFechaHora, formatHora, formatPrice } from '../../utils/for
 const autorCambio = (cambio, pedido, usuarioActualId) => {
   if (!cambio.usuarioId) return null
   if (cambio.usuarioId === usuarioActualId) return 'Tú'
-  if (cambio.usuarioId === pedido.usuarioId) return 'Cliente'
+  if (cambio.usuarioId === pedido.usuarioId) return pedido.cliente?.nombre ?? 'Alumno'
   return `Personal ${cambio.usuarioId.slice(-4).toUpperCase()}`
 }
 
@@ -20,7 +20,7 @@ export const DetallePedido = ({ pedido, estados, usuarioActualId, onClose, onAct
   return (
     <Modal
       variante="drawer"
-      titulo={`Pedido ${folio(pedido.id)}`}
+      titulo={pedido.cliente?.nombre ? `${pedido.cliente.nombre} · ${folio(pedido.id)}` : `Pedido ${folio(pedido.id)}`}
       subtitulo={
         <span className={`estado-badge ${claseEstado(pedido.estado)}`}>
           {nombreEstado(estados, pedido.estado)}
@@ -45,8 +45,10 @@ export const DetallePedido = ({ pedido, estados, usuarioActualId, onClose, onAct
           </div>
         )}
         <div>
-          <dt>Cliente</dt>
-          <dd className="mono">{pedido.usuarioId.slice(-6).toUpperCase()}</dd>
+          <dt>Alumno</dt>
+          <dd className={pedido.cliente?.nombre ? '' : 'mono'}>
+            {pedido.cliente?.nombre ?? pedido.usuarioId.slice(-6).toUpperCase()}
+          </dd>
         </div>
       </dl>
 
@@ -95,15 +97,8 @@ export const DetallePedido = ({ pedido, estados, usuarioActualId, onClose, onAct
       </section>
 
       <section className="detalle-seccion">
-        <h3 className="detalle-titulo">Notas del cliente</h3>
-        {pedido.notas?.trim() ? (
-          <p className="pedido-notas pedido-notas-grande">
-            <IconNote size={16} />
-            <span>{pedido.notas}</span>
-          </p>
-        ) : (
-          <p className="texto-muted">Sin notas.</p>
-        )}
+        <h3 className="detalle-titulo">Para la cocina</h3>
+        <ItemsPedido pedido={pedido} grande />
       </section>
 
       <section className="detalle-seccion">
@@ -120,6 +115,7 @@ export const DetallePedido = ({ pedido, estados, usuarioActualId, onClose, onAct
                     {formatFechaHora(cambio.fecha)}
                     {autor && ` · ${autor}`}
                   </span>
+                  {cambio.motivo && <span className="timeline-motivo">Motivo: {cambio.motivo}</span>}
                 </div>
               </li>
             )
@@ -139,6 +135,7 @@ DetallePedido.propTypes = {
     total: PropTypes.object.isRequired,
     historial: PropTypes.arrayOf(PropTypes.object).isRequired,
     notas: PropTypes.string,
+    cliente: PropTypes.shape({ nombre: PropTypes.string }),
     horaRecogida: PropTypes.string,
     creadoEn: PropTypes.string,
     posicionEnCola: PropTypes.number,

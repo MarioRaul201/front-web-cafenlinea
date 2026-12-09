@@ -47,7 +47,9 @@ Cuentas de prueba (contraseña `demo123`):
 | Sección | Vendedor | Dueño |
 |---|---|---|
 | **Pedidos**: tablero Nuevos → Aceptados → En preparación → Listos, con lo que compró el alumno, sus notas, la hora de recogida y el aviso de pedidos nuevos (sonido y título de la pestaña) | ✅ | ✅ |
-| **Entregar** un pedido con el código de recogida del alumno y **cancelar** con confirmación | ✅ | ✅ |
+| **Entregar** un pedido con el código de recogida del alumno; **cancelar** o marcar **no recogido** con confirmación y motivo | ✅ | ✅ |
+| Cada comanda muestra el **nombre del alumno** y los **extras y notas debajo de su platillo** | ✅ | ✅ |
+| El tablero muestra **solo los pedidos de hoy**; los de días anteriores se pueden ver o **cerrar de una vez** | ✅ | ✅ |
 | **Historial**: pedidos por periodo y estado, ventas entregadas y la bitácora de cada pedido | ✅ | ✅ |
 | **Productos**: crear y editar platillos, marcar agotado, reponer existencias, productos **listos para entregar** y **extras** (ej. leche de almendra solo en Café) | ✅ | ✅ |
 | **Productos**: cambiar los tiempos de preparación | — | ✅ |
@@ -123,8 +125,10 @@ Así la página sabe a dónde pedir los datos. Si algún día el backend cambia 
 ## Cosas a tomar en cuenta
 
 - El backend no avisa al instante cuando llega un pedido, así que el panel **pregunta cada 10 segundos** si hay pedidos nuevos.
-- El pedido no trae el nombre del alumno, solo su identificador; el panel muestra los últimos caracteres.
-- La página es de una sola pantalla: la sección va en la dirección después del `#` (`#inicio`, `#entrar`, `#registro`, `#pedidos`, `#resumen`…), así sobrevive a un F5.
+- La página es de una sola pantalla con **rutas limpias** (`/`, `/entrar`, `/registro`, `/pedidos`, `/resumen`…), así la sección sobrevive a un F5. Las direcciones viejas con `#` (`/#pedidos`) se pasan solas a la nueva forma.
+- **En Render hace falta una regla** para que un F5 en `/pedidos` no dé error: en el sitio, *Redirects/Rewrites* → origen `/*`, destino `/index.html`, acción **Rewrite**. En tu computadora (`npm run dev` y `npm run preview`) ya funciona sin hacer nada.
+- Los extras llegan del backend como piezas sueltas; la app escribe en las notas a qué platillo va cada uno (`1× Café (+ Leche vegetal): sin azúcar`) y el panel los acomoda debajo de su platillo (`src/utils/notasPedido.js`).
+- El nombre del alumno, el motivo de cancelación y el estado **No recogido** necesitan el backend nuevo. Con el backend anterior el panel sigue funcionando: muestra los últimos caracteres del alumno y no ofrece "No lo recogieron".
 - **Ventas** se calcula en el navegador con los pedidos de la cafetería, por eso también la ve el vendedor. El **Resumen** del negocio sale del reporte del backend (acumulado) y solo lo ve el dueño.
 - Si el servidor no tiene configurado el envío de correos, el registro se hace sin código (el backend lo permite en ese caso).
 - El correo y el WhatsApp de soporte están en `src/utils/empresa.js`.

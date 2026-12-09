@@ -15,6 +15,16 @@ export const ACCIONES = {
   LISTO: 'Marcar listo',
   ENTREGADO: 'Entregar',
   CANCELADO: 'Cancelar',
+  NO_RECOGIDO: 'No lo recogieron',
+}
+
+// Acciones que cierran el pedido sin entregarlo: piden confirmación y un motivo opcional
+export const ACCIONES_DE_CIERRE = ['CANCELADO', 'NO_RECOGIDO']
+
+// Motivos rápidos para no escribir en hora pico (el alumno los ve en su aviso)
+export const MOTIVOS_RAPIDOS = {
+  CANCELADO: ['Se acabó un producto', 'Ya vamos a cerrar', 'Pedido duplicado', 'Lo pidió el alumno'],
+  NO_RECOGIDO: ['No pasó a recogerlo', 'Pedido de un día anterior'],
 }
 
 const NOMBRES_RESPALDO = {
@@ -24,6 +34,7 @@ const NOMBRES_RESPALDO = {
   LISTO: 'Listo para recoger',
   ENTREGADO: 'Entregado',
   CANCELADO: 'Cancelado',
+  NO_RECOGIDO: 'No recogido',
 }
 
 export const nombreEstado = (estados, clave) =>
@@ -36,3 +47,14 @@ export const transicionesDe = (estados, clave) =>
 export const claseEstado = (clave = '') => `estado-${clave.toLowerCase().replace('_', '-')}`
 
 export const totalPiezas = (pedido) => pedido.items.reduce((suma, item) => suma + item.cantidad, 0)
+
+// ¿El pedido se hizo hoy? (los de días anteriores se esconden del tablero)
+export const esDeHoy = (pedido, ahora = new Date()) => {
+  const fecha = new Date(pedido.creadoEn)
+  if (Number.isNaN(fecha.getTime())) return true
+  return (
+    fecha.getFullYear() === ahora.getFullYear() &&
+    fecha.getMonth() === ahora.getMonth() &&
+    fecha.getDate() === ahora.getDate()
+  )
+}
