@@ -1465,6 +1465,22 @@ textarea.input {
   transform: rotate(-3deg);
 }
 
+/* Por si se le olvida a la cocina: sin aceptar o programado por entregar */
+.pedido-card.is-urgente {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.alerta-pedido {
+  margin: 0 0 var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: 4px;
+  background: var(--danger);
+  color: var(--on-danger);
+  font-size: var(--fs-mini);
+  font-weight: 700;
+}
+
 /* El alumno eligió la hora: no hay que prepararlo antes de tiempo */
 .sello-programado {
   padding: 0 6px;
